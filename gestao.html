@@ -1,0 +1,1097 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Aluno do Mês – Gestão</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f3b73"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* Layout: cabeçalho com pauta musical, separadores, blocos com faixa azul; grelhas de avaliação tocáveis */
+:root{
+  --bg:#f4f6fa; --surface:#ffffff; --ink:#172238; --muted:#5a6680; --line:#dde3ee;
+  --navy:#1f3b73; --navy-ink:#ffffff; --sky:#dbe7f8; --sky-ink:#1f3b73;
+  --gold:#d59a1c; --gold-soft:#fbf1d6; --gold-ink:#6b4a05; --hover:#eef3fb;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#172033; --ink:#e6ebf5; --muted:#9aa6bd; --line:#2a3550;
+  --navy:#9dbcf2; --navy-ink:#0f1522; --sky:#22375c; --sky-ink:#d5e3fb;
+  --gold:#f0c35a; --gold-soft:#3a3016; --gold-ink:#f7dc9a; --hover:#1d2940; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#172033; --ink:#e6ebf5; --muted:#9aa6bd; --line:#2a3550;
+  --navy:#9dbcf2; --navy-ink:#0f1522; --sky:#22375c; --sky-ink:#d5e3fb;
+  --gold:#f0c35a; --gold-soft:#3a3016; --gold-ink:#f7dc9a; --hover:#1d2940; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:18px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:14px;position:relative}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4vw,36px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted)}
+.staff{height:17px;margin-top:10px;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 4px);width:100%}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.month{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.month b{min-width:150px;text-align:center;font-family:var(--f-display);font-weight:500;font-size:17px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--hover)}
+a.btn{color:inherit;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.round{border-radius:999px;width:34px;height:34px;padding:0;border:none;background:transparent;font-size:18px}
+.btn.round:hover{background:var(--hover)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:6px 0 18px}
+nav.tabs button{border:none;background:none;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--navy)}
+.grid{display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.kpi .v{font-family:var(--f-display);font-size:26px;font-weight:700;margin-top:2px}
+.kpi .s{color:var(--muted);font-size:13px}
+.kpi.star{background:var(--gold-soft);border-color:var(--gold)}
+.kpi.star .v{font-size:21px;color:var(--gold-ink)}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.block>.bh{background:var(--sky);color:var(--sky-ink);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.block>.bh h2{font-family:var(--f-display);font-size:17px;font-weight:700;margin:0}
+.block>.bb{padding:14px}
+.block>.bb.flush{padding:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right}
+td.c,th.c{text-align:center}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--hover)}
+tr.win td{background:var(--gold-soft)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;border:1px solid var(--line);white-space:nowrap}
+.pill.gold{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
+.pill.navy{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.pill.sky{background:var(--sky);border-color:var(--sky);color:var(--sky-ink)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.score{display:grid;grid-template-columns:minmax(60px,1fr) auto;align-items:center;gap:8px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:13px;align-items:center}
+.cell{width:44px;height:38px;border:1px dashed var(--line);border-radius:8px;background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.cell.set{border-style:solid;background:var(--bg)}
+.cell:hover{background:var(--hover)}
+.cell:disabled{cursor:default;opacity:.35}
+.pres{min-width:92px;border-radius:999px;padding:5px 10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:13px}
+.pres.yes{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.pres.no{background:transparent;color:var(--muted);border-style:dashed}
+.aulas-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:800px){.aulas-layout{grid-template-columns:1fr}}
+.dlist{list-style:none;margin:0;padding:0}
+.dlist li{border-bottom:1px solid var(--line)}
+.dlist li:last-child{border-bottom:none}
+.dlist button{width:100%;text-align:left;border:none;background:none;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dlist button:hover{background:var(--hover)}
+.dlist button[aria-current="true"]{background:var(--sky);color:var(--sky-ink)}
+.dlist .d{font-weight:700}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--f-display);font-size:18px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.f{display:grid;gap:4px;font-weight:600;font-size:13px}
+.f span.h{font-weight:400;color:var(--muted)}
+input[type=text],input[type=date],select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:60px}
+.note-in{min-width:180px}
+[hidden]{display:none!important}
+#pick{position:absolute;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(10,20,40,.18);padding:6px;display:flex;gap:4px}
+#pick button{border:none;background:none;border-radius:8px;padding:6px 8px;cursor:pointer;display:grid;justify-items:center;font-size:11px;color:var(--muted);gap:2px}
+#pick button span{font-size:22px}
+#pick button:hover{background:var(--hover)}
+.overlay{position:fixed;inset:0;background:rgba(10,16,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:50;overflow:auto}
+.modal{background:var(--surface);border-radius:14px;width:min(560px,100%);border:1px solid var(--line);overflow:hidden}
+.modal .bh{background:var(--sky);color:var(--sky-ink);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal .bh h3{margin:0;font-family:var(--f-display);font-size:18px}
+.modal form,.modal .body{padding:16px;display:grid;gap:12px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(10,20,40,.25)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%}
+.seg button{white-space:nowrap;border:none;background:var(--surface);padding:6px 12px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+h3.sub{margin:0;font-family:var(--f-display);font-size:16px}
+.wbody{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.wphoto{width:132px;height:132px;border-radius:50%;border:4px solid var(--gold);background:var(--sky);overflow:hidden;display:grid;place-items:center;flex:none}
+.wphoto img{width:100%;height:100%;object-fit:cover}
+.wphoto span{font-family:var(--f-display);font-size:40px;font-weight:700;color:var(--sky-ink)}
+.wphoto.xs{width:40px;height:40px;border-width:2px}.wphoto.xs span{font-size:14px}
+.wphoto.sm{width:88px;height:88px;border-width:3px}.wphoto.sm span{font-size:28px}
+.wname{font-family:var(--f-display);font-size:28px;font-weight:700}
+.winner{border-color:var(--gold)}.winner>.bh{background:var(--gold-soft);color:var(--gold-ink)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.gcard{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px;display:grid;justify-items:center;gap:4px;cursor:pointer;text-align:center}
+.gcard:hover{background:var(--hover)}
+input.pts{width:76px;text-align:center}
+input.rname{min-width:140px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mcard{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px;cursor:pointer;align-items:start}
+.mcard:hover{background:var(--hover)}
+.mthumb{width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--sky);display:grid;place-items:center}
+.mthumb img{width:100%;height:100%;object-fit:cover}.mthumb span{font-size:30px;color:var(--sky-ink)}
+.mbody{display:grid;gap:3px;min-width:0}.mbody b{overflow-wrap:anywhere}
+img.fprev{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.pbox{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mlist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.mlist li>.btn{margin-left:auto}
+.btn .wphoto.xs,h2 .wphoto.xs{width:26px;height:26px;display:inline-grid;vertical-align:middle;border-width:2px}.btn .wphoto.xs span,h2 .wphoto.xs span{font-size:10px}
+.btn:has(.wphoto){display:inline-flex;align-items:center;gap:6px}
+.mthumb.xs{width:36px;height:36px;border-radius:6px;flex:none}.mthumb.xs span{font-size:16px}
+.mfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mfoto{display:grid;gap:6px}.mfoto img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.lvcell.lv3{background:var(--navy);color:var(--navy-ink);font-weight:700}
+.lvcell.lv2{background:var(--sky);color:var(--sky-ink);font-weight:700}
+.lvcell.lv1{background:var(--surface)}
+.lve{display:block;font-size:18px;line-height:1.2}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.swatch.lv3{background:var(--navy)}.swatch.lv2{background:var(--sky)}.swatch.lv1{background:var(--surface)}
+.explain{background:var(--bg);border-top:1px solid var(--line)}
+.lockbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-block:1px solid var(--line);font-size:14px}
+.cell.lockd{opacity:1;cursor:default;border-style:solid}
+.chip:disabled{cursor:default}
+.dlist button.prev .d{color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:line-through}
+.chip[aria-pressed="true"]{background:var(--sky);color:var(--sky-ink);border:1px solid var(--sky);text-decoration:none}
+.pcell{display:grid;gap:4px;min-width:170px}.pcell input.pts{width:100%}.pcell select,.pcell input{font-size:13px;padding:5px 7px}
+td .nw,.nw{white-space:nowrap}
+td.wincell{background:var(--gold-soft);color:var(--gold-ink);font-weight:700}
+tfoot th{border-top:2px solid var(--line);border-bottom:none}
+@media (max-width:480px){.wbody{grid-template-columns:1fr;justify-items:center;text-align:center}.wbody .row{justify-content:center}}
+.confirm{display:inline-flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:no-preference){.btn,.cell,.pres{transition:background .12s}}
+
+/* ---------- gestão: entrada, exercício e telemóvel ---------- */
+#glogin{max-width:420px;margin:0 auto;padding:40px 16px;text-align:center}
+#glogin h1{font-family:var(--f-display);font-size:28px;margin:0 0 6px}
+#glogin form{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 16px;margin-top:16px}
+#glogin input{text-align:center;font-size:22px;letter-spacing:.3em;padding:10px}
+#glogin .btn{padding:12px;font-size:16px}
+.gerro{color:#c53030;font-weight:700;min-height:1.3em}
+.excard{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px;background:var(--surface);overflow-wrap:anywhere}
+.excard .lnk a{color:var(--navy);font-weight:700}
+.exlist{display:grid;gap:10px}
+.exest{font-weight:700}
+@media (max-width:640px){
+ .wrap{padding-inline:10px}
+ header.top{justify-content:center;text-align:center}
+ .brand{width:100%}
+ .toolbar,.row,.block>.bh,.modal .actions{justify-content:center}
+ .block>.bh{text-align:center}
+ .bb,.empty,.explain,.legend{text-align:center}
+ .legend{justify-content:center}
+ nav.tabs{flex-wrap:wrap;justify-content:center;overflow-x:visible}
+ .scroll{overflow-x:visible}
+ table.tc{min-width:0!important;table-layout:auto!important}
+ table.tc colgroup,table.tc thead{display:none}
+ table.tc,table.tc tbody,table.tc tfoot,table.tc tr,table.tc td,table.tc tfoot th{display:block;width:100%}
+ table.tc tr{border-bottom:2px solid var(--line);padding:8px 0}
+ table.tc td,table.tc tfoot th{border:none;text-align:center!important;padding:4px 10px}
+ table.tc td[data-l]:not([data-l=""])::before,table.tc tfoot th[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+ table.tc td .row{justify-content:center}
+ .pcell{min-width:0}
+ .score{grid-template-columns:1fr auto}
+ .mcard{text-align:left}
+ .mlist li{flex-wrap:wrap;justify-content:center;text-align:center}
+ .mlist li>.btn{margin-left:0}
+ input.rname,.note-in{min-width:0}
+ .dlist button{text-align:left}
+ .excard{text-align:center}
+ .excard .row.sp{justify-content:center}
+}
+</style>
+
+
+<div id="glogin" hidden></div>
+<div class="wrap" id="gwrap" hidden>
+  <header class="top">
+    <div class="brand">
+      <h1>Aluno do Mês</h1>
+      <p>Aulas de música · registo de aulas e avaliação</p>
+    </div>
+    <div class="toolbar">
+      <div class="month">
+        <button class="btn round" data-act="mprev" aria-label="Mês anterior">‹</button>
+        <b id="mlabel"></b>
+        <button class="btn round" data-act="mnext" aria-label="Mês seguinte">›</button>
+      </div>
+      <button class="btn" data-act="today">Este mês</button>
+      <button class="btn" data-act="excel" id="bxl">Exportar Excel</button><button class="btn" data-gx="gpin">Mudar PIN</button><button class="btn" data-gx="gsair">Sair</button>
+    </div>
+    <div class="staff" aria-hidden="true"></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="app"><div class="empty"><b>A carregar…</b>Os alunos, aulas e aspetos aparecem aqui.</div></main>
+  <div class="status" id="status" role="status" hidden></div>
+</div>
+<div id="pick" hidden></div>
+<input type="file" id="fotoin" accept="image/jpeg,image/png,image/webp,image/gif,image/*" class="vh" tabindex="-1" aria-hidden="true">
+<div id="modal"></div>
+
+<script>
+/* Gestão: os dados vêm do servidor Apps Script (aba Gestão da Sheet). Só funciona com sessão de gestor. */
+var SERVIDOR = 'https://script.google.com/macros/s/AKfycbyYdxBUb8_akpvJ40smx5330FedFm5Qodlv-V_xTi2iq_x0r1WB9gzlrf_A7cl_5FHc9g/exec';
+var G = { tk: null }; try { G.tk = localStorage.getItem('adm_gtk'); } catch (e) {}
+function gGuardaTk(t) { G.tk = t; try { t ? localStorage.setItem('adm_gtk', t) : localStorage.removeItem('adm_gtk'); } catch (e) {} }
+function chama(fn, args) {
+  return new Promise(function (ok, falha) {
+    var tenta = function (n, ocupado) {
+      fetch(SERVIDOR, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+        .then(function (r) { if (!r.ok) throw new Error('rede'); return r.json(); })
+        .then(function (j) {
+          if (j && j.e !== undefined) {
+            if (/^OCUPADO/.test(j.e) && ocupado > 0) return setTimeout(function () { tenta(n, ocupado - 1); }, 1500);
+            if (/^SESSAO/.test(j.e)) { gGuardaTk(null); gLogin('A sessão terminou. Entra outra vez.'); }
+            falha(new Error(String(j.e).replace(/^[A-Z]+: /, '')));
+          } else ok(j ? j.r : null);
+        })
+        .catch(function () { if (n > 0) return setTimeout(function () { tenta(n - 1, ocupado); }, 900); falha(new Error('Sem ligação. Tenta outra vez.')); });
+    };
+    tenta(2, 3);
+  });
+}
+var FOTOS = {}, FOTOS_PED = {};
+function gB64(blob) { return new Promise(function (ok, f) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = f; r.readAsDataURL(blob); }); }
+var gLerP = null;
+function gDados() { return gLerP || (gLerP = chama('gLer', [G.tk])); }
+var gDb = { collection: function (col) { return {
+  doc: function (id) { return {
+    set: function (d) { return chama('gGravar', [G.tk, col, id, d]); },
+    delete: function () { return chama('gApagar', [G.tk, col, id]); } }; },
+  onSnapshot: function (cb, err) { gDados().then(function (all) { var o = all[col] || {};
+    cb({ docs: Object.keys(o).map(function (k) { return { id: k, data: function () { return o[k]; } }; }) }); }).catch(function (e) { if (err) err(e); }); }
+}; } };
+var gDown = { save: function (o) { var b = o.data instanceof Blob ? o.data : new Blob([o.data]), u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); return Promise.resolve(); } };
+var gAssets = {
+  upload: function (blob, o) { var tipo = (o && o.type) || blob.type || 'image/jpeg';
+    return gB64(blob).then(function (url) { return chama('gFotoGuardar', [G.tk, url.split(',')[1], tipo]).then(function (r) { FOTOS[r.id] = url; return r; }); }); },
+  delete: function (id) { delete FOTOS[id]; return chama('gFotoApagar', [G.tk, id]); } };
+function gLigar() { window.claude = { use: function (n) { return Promise.resolve(n === 'db' ? gDb : n === 'downloads' ? gDown : n === 'assets' ? gAssets : null); } }; }
+function gEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function gLogin(msg) {
+  document.getElementById('gwrap').hidden = true;
+  var L = document.getElementById('glogin'); L.hidden = false;
+  L.innerHTML = '<h1>Aluno do Mês</h1><p class="muted">Área do professor</p><form><p class="muted">A verificar…</p></form>';
+  chama('gEstado').then(function (st) {
+    var def = st.definido;
+    L.innerHTML = '<h1>Aluno do Mês</h1><p class="muted">Área do professor</p><form id="gf" autocomplete="off">' +
+      (def ? '<label class="f">PIN de gestor (6 números)<input id="gp1" type="password" inputmode="numeric" maxlength="6" autofocus></label>' :
+        '<p class="small">Primeira entrada: escreve o código de instalação (está na aba Config da Sheet, linha codigoGestor) e escolhe um PIN de 6 números.</p>' +
+        '<label class="f">Código de instalação<input id="gc" type="text" inputmode="numeric" maxlength="12"></label>' +
+        '<label class="f">PIN novo (6 números)<input id="gp1" type="password" inputmode="numeric" maxlength="6"></label>' +
+        '<label class="f">Repete o PIN<input id="gp2" type="password" inputmode="numeric" maxlength="6"></label>') +
+      '<div class="gerro" id="ge">' + gEsc(msg || '') + '</div><button class="btn pri" id="gb">Entrar</button></form>' +
+      '<p><a href="./" class="small muted">Voltar à app das alunas</a></p>';
+    document.getElementById('gf').onsubmit = function (e) {
+      e.preventDefault(); var p = document.getElementById('gp1').value.trim(), er = document.getElementById('ge');
+      if (!/^\d{6}$/.test(p)) { er.textContent = 'O PIN tem 6 números.'; return; }
+      if (!def && p !== document.getElementById('gp2').value.trim()) { er.textContent = 'Os dois PIN não são iguais.'; return; }
+      var b = document.getElementById('gb'); b.disabled = true; er.textContent = '';
+      chama('gEntrar', [p, def ? '' : document.getElementById('gc').value.trim()]).then(function (r) {
+        if (r && r.token) { gGuardaTk(r.token); gAbrir(); } else { b.disabled = false; er.textContent = (r && r.erro) || 'Não foi possível entrar.'; }
+      }).catch(function (x) { b.disabled = false; er.textContent = x.message; });
+    };
+  }).catch(function (e) { L.innerHTML = '<h1>Aluno do Mês</h1><p class="gerro">' + gEsc(e.message) + '</p><button class="btn" onclick="gLogin()">Tentar outra vez</button>'; });
+}
+var gAberto = false;
+function gAbrir() { document.getElementById('glogin').hidden = true; document.getElementById('gwrap').hidden = false;
+  if (gAberto) { location.reload(); return; } gAberto = true; gLigar(); }
+/* tabelas legíveis no telemóvel: cada célula leva o nome da coluna */
+function gRotula() { document.querySelectorAll('#app table, #modal table').forEach(function (t) {
+  t.classList.add('tc'); var hs = Array.prototype.map.call(t.querySelectorAll('thead th'), function (h) { return h.textContent.trim(); });
+  t.querySelectorAll('tbody tr, tfoot tr').forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', hs[i] || ''); }); }); }); }
+var gRot = 0; new MutationObserver(function () { if (!gRot) gRot = requestAnimationFrame(function () { gRot = 0; gRotula(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+</script>
+<script>
+const LV=[{v:0,e:'😐',t:'Pouco'},{v:1,e:'🙂',t:'Bem'},{v:2,e:'⭐',t:'Muito bem'}];
+const TABS=[['geral','Visão geral'],['totais','Totais'],['aulas','Aulas'],['musicas','Músicas'],['alunos','Alunos'],['aspetos','Aspetos'],['historico','Galeria'],['falta','Em falta'],['exercicio','Exercício']];
+const INSTR=['Guitarra','Piano','Teclado','Ukulele','Bateria','Baixo','Violino','Voz'];
+const MOTIVOS=['Férias','Feriado','Doença','Outro…'];
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const S={unlock:{},alunos:{},criterios:{},aulas:{},meses:{},config:{},musicas:{},loaded:0,mes:todayISO().slice(0,7),tab:'geral',aulaSel:null,alFiltro:'ativos'};
+try{const t=localStorage.getItem('adm_tab');if(t&&TABS.some(x=>x[0]===t))S.tab=t}catch(e){}
+let db=null,downloads=null,assets=null,dirty=false,modalOpen=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+'_'+Math.random().toString(36).slice(2,9);
+const fmt=n=>n==null?'—':n.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const byName=(a,b)=>(a.nome||'').localeCompare(b.nome||'','pt');
+const byOrd=(a,b)=>(a.ordem??99)-(b.ordem??99)||byName(a,b);
+function mLabel(m){const [y,mo]=m.split('-').map(Number);return new Date(Date.UTC(y,mo-1,15)).toLocaleDateString('pt-PT',{month:'long',year:'numeric',timeZone:'UTC'})}
+function dLabel(d){const x=new Date(d+'T12:00:00Z'),o=k=>x.toLocaleDateString('pt-PT',{[k]:k==='day'?'numeric':'short',timeZone:'UTC'}).replace(/\./g,'');return o('weekday')+', '+o('day')+' '+o('month')}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function mAdd(m,k){let [y,mo]=m.split('-').map(Number);mo+=k;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return y+'-'+pad(mo)}
+let stT;function status(t,keep){const el=$('#status');el.textContent=t;el.hidden=!t;clearTimeout(stT);if(!keep)stT=setTimeout(()=>{el.hidden=true},4500)}
+
+/* ---------- gravação ---------- */
+const pend={};
+function save(col,id,wait){if(S[col][id])S[col][id]._ts=Date.now();const k=col+'/'+id;const p=pend[k]||(pend[k]={col,id,t:null,busy:false,again:false});clearTimeout(p.t);p.t=setTimeout(()=>flush(k),wait||300)}
+async function flush(k){const p=pend[k];if(!p)return;if(p.busy){p.again=true;return}
+  p.busy=true;p.again=false;const doc={...S[p.col][p.id]};delete doc.id;
+  try{await db.collection(p.col).doc(p.id).set(doc)}catch(e){status('Não foi possível guardar: '+(e.message||e.code||'erro'))}
+  p.busy=false;if(p.again){flush(k)}else delete pend[k]}
+async function remove(col,id){const k=col+'/'+id;if(pend[k])clearTimeout(pend[k].t);delete pend[k];delete S[col][id];
+  try{await db.collection(col).doc(id).delete();status('Apagado')}catch(e){status('Não foi possível apagar: '+(e.message||'erro'))}}
+
+function requestRender(){const a=document.activeElement;
+  if(modalOpen||!$('#pick').hidden||(a&&a.tagName==='SELECT'&&$('#app').contains(a))){dirty=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!modalOpen)requestRender()},0));
+
+/* ---------- cálculo ---------- */
+const alunosAtivos=()=>Object.values(S.alunos).filter(a=>a.ativo!==false).sort(byName);
+const critAtivos=()=>Object.values(S.criterios).filter(c=>c.ativo!==false).sort(byOrd);
+const diasDoMes=m=>Object.values(S.aulas).filter(a=>a.id.startsWith(m)).sort((a,b)=>a.id<b.id?-1:1);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function getMes(m){return S.meses[m]||(S.meses[m]={id:m,avaliacoes:{},notas:{}})}
+function alunosDoMes(m){const ids=new Set(alunosAtivos().map(a=>a.id));
+  diasDoMes(m).forEach(a=>{Object.keys(a.presencas||{}).forEach(i=>ids.add(i))});
+  Object.keys(S.meses[m]?.avaliacoes||{}).forEach(i=>ids.add(i));
+  rondasMes(m).forEach(r=>Object.keys(r.pontos||{}).forEach(i=>ids.add(i)));
+  return [...ids].filter(i=>S.alunos[i]).map(i=>S.alunos[i]).sort(byName)}
+function calcMes(m){
+  const dias=diasDoMes(m),aulas=dias.filter(a=>a.tipo!=='sem'),sem=dias.filter(a=>a.tipo==='sem');
+  const md=S.meses[m]||{},crits=critAtivos(),rondas=rondasMes(m),MM=musMes(m);
+  const rows=alunosDoMes(m).map(al=>{const id=al.id;let pres=0,reg=0;
+    aulas.forEach(a=>{const p=a.presencas?.[id];if(p===true){pres++;reg++}else if(p===false)reg++});
+    const per={};let sw=0,sv=0;
+    crits.forEach(c=>{let vals=[];
+      if(c.tipo==='presenca'){aulas.forEach(a=>{const p=a.presencas?.[id];if(p===true)vals.push(2);else if(p===false)vals.push(0)})}
+      else{aulas.forEach(a=>{if(a.presencas?.[id]===false||(a.naoAplica||[]).includes(c.id))return;const v=a.avaliacoes?.[id]?.[c.id];if(typeof v==='number')vals.push(v)})}
+      const mn=mean(vals);per[c.id]=mn==null?null:mn/2*100;
+      if(mn!=null){const w=Number(c.peso)||1;sw+=w;sv+=w*per[c.id]}});
+    let ap=0,am=0,tp=0,tm=0,cp=0,cm=0;rondas.forEach(r=>{const v=r.pontos?.[id],mx=Number(r.max),tp_=r.tipo?.[id];if(typeof v==='number'&&mx>0){ap+=v;am+=mx;
+      if(tp_==='tocar'||tp_==='ambos'){tp+=v;tm+=mx}if(tp_==='cantar'||tp_==='ambos'){cp+=v;cm+=mx}}});
+    const semP=sw?sv/sw:null,audP=am?ap/am*100:null;
+    const musN=MM.c[id]||0,musP=MM.any&&pesoMus()>0?Math.min(musN/metaMus(),1)*100:null;
+    const parts=[[audP,pesoAud()],[semP,pesoAul()],[musP,pesoMus()]].filter(([v,w])=>v!=null&&w>0),wt=parts.reduce((x,[,w])=>x+w,0);
+    const total=parts.length&&wt?parts.reduce((x,[v,w])=>x+v*w,0)/wt:(audP??semP);
+    return {id,nome:al.nome,total,musN,musP,sem:semP,aud:audP,audPts:ap,audMax:am,audT:tm?tp/tm*100:null,audC:cm?cp/cm*100:null,per,pres,reg}});
+  rows.sort((a,b)=>(b.total??-1)-(a.total??-1)||a.nome.localeCompare(b.nome,'pt'));
+  let pos=0,last=null;rows.forEach((r,i)=>{if(r.total==null){r.pos=null;return}if(last===null||Math.abs(r.total-last)>1e-9){pos=i+1;last=r.total}r.pos=pos});
+  return {rows,crits,aulas,sem}}
+const audMes=a=>a.audicao?.contaPara||a.id.slice(0,7);
+const audAulas=m=>Object.values(S.aulas).filter(a=>a.tipo!=='sem'&&a.audicao?.ativa&&audMes(a)===m).sort((x,y)=>x.id<y.id?-1:1);
+const allMonths=()=>[...new Set([...Object.keys(S.aulas).map(k=>k.slice(0,7)),...Object.keys(S.meses),...Object.values(S.aulas).filter(a=>a.audicao?.ativa).map(audMes)])].sort();
+const emCurso=m=>m>=todayISO().slice(0,7);
+function vencedores(m,res){res=res||calcMes(m);const c=res.rows.filter(r=>r.pos===1);let best=c,criterio=null;
+  if(c.length>1){for(const [f,l] of [['aud','audição'],['sem','avaliação das aulas']]){const mx=Math.max(...best.map(r=>r[f]??-1));const nb=best.filter(r=>Math.abs((r[f]??-1)-mx)<1e-9);if(nb.length<best.length)criterio=l;best=nb;if(best.length===1)break}}
+  return {ids:best.map(r=>r.id),rows:best,empate:c.length>1,criterio,res}}
+const pesoAud=()=>{const v=S.config.geral?.pesoAudicao;return typeof v==='number'?v:50};
+const registoMus=()=>S.config.geral?.registoMus===true;
+const pesoMusCfg=()=>{const v=S.config.geral?.pesoMusicas;return typeof v==='number'?v:0};
+const pesoMus=()=>registoMus()?0:pesoMusCfg();
+const pesoAul=()=>Math.max(0,100-pesoAud()-pesoMusCfg());
+const metaMus=()=>{const v=S.config.geral?.metaMusicas;return typeof v==='number'&&v>0?v:2};
+const musDesde=()=>S.config.geral?.musicasDesde||'2026-10-01';
+function musEventos(){const out=[];Object.values(S.musicas||{}).forEach(mu=>alunosAtivos().forEach(a=>['canto','tocar'].forEach(k=>{const x=progAl(mu,a.id,k);if(x.v==='aprendido'&&x.fim&&!x.antes&&x.fim>=musDesde())out.push({al:a.id,k,mu:mu.id,d:x.fim})})));return out}
+function musMes(m){const ev=musEventos().filter(e=>e.d.startsWith(m)),c={};ev.forEach(e=>c[e.al]=(c[e.al]||0)+1);return {ev,c,any:ev.length>0}}
+const trat=id=>S.alunos[id]?.trat==='a'?'Aluna':'Aluno';
+const fotoUrl=fid=>{if(!fid)return '';if(FOTOS[fid])return FOTOS[fid];if(!FOTOS_PED[fid]){FOTOS_PED[fid]=1;chama('gFoto',[G.tk,fid]).then(u=>{FOTOS[fid]=u;requestRender()}).catch(()=>{})}return ''};
+const fotoAl=(id,w)=>S.alunos[id]?.foto||w?.foto||'';
+const inic=n=>esc((n||'').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join(''));
+function avatar(id,cls,w){const f=fotoUrl(fotoAl(id,w)),n=S.alunos[id]?.nome||w?.nome||'';return `<div class="wphoto ${cls||''}">${f?`<img src="${f}" alt="Foto de ${esc(n)}">`:`<span>${inic(n)}</span>`}</div>`}
+function fotoBtns(id){if(!assets)return '';const has=!!S.alunos[id]?.foto;
+  return `<label for="fotoin" class="btn sm" data-act="foto" data-id="${id}" role="button" tabindex="0">${has?'Trocar foto':'Adicionar foto'}</label>${has?`<button class="btn sm" data-act="rodar" data-id="${id}" title="Rodar 90°">↻ Rodar</button><button class="btn sm" data-act="fotodel" data-id="${id}">Remover foto</button>`:''}`}
+function temDados(tipo,id){
+  if(tipo==='aluno')return Object.values(S.aulas).some(a=>a.presencas?.[id]!==undefined||a.avaliacoes?.[id])||Object.values(S.meses).some(m=>m.avaliacoes?.[id]||m.notas?.[id]||m.alunoDoMes?.id===id||(m.audicao?.rondas||[]).some(r=>r.pontos?.[id]!==undefined))||Object.values(S.aulas).some(a=>(a.audicao?.rondas||[]).some(r=>r.pontos?.[id]!==undefined));
+  return Object.values(S.aulas).some(a=>Object.values(a.avaliacoes||{}).some(o=>o[id]!==undefined))||Object.values(S.meses).some(m=>Object.values(m.avaliacoes||{}).some(o=>o[id]!==undefined))}
+
+/* ---------- render ---------- */
+function render(){dirty=false;
+  $('#mlabel').textContent=cap(mLabel(S.mes));
+  $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-act="tab" data-k="${k}" aria-selected="${S.tab===k}">${t}</button>`).join('');
+  if(!db){$('#app').innerHTML=`<div class="empty"><b>Sem ligação aos dados</b>Entra outra vez com o PIN de gestor.</div>`;return}
+  if(S.loaded<6){$('#app').innerHTML=`<div class="empty"><b>A carregar…</b></div>`;return}
+  const ae=document.activeElement,keep=ae&&ae.id&&$('#app').contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)?{id:ae.id,v:ae.value,s:ae.selectionStart,e:ae.selectionEnd}:null;
+  const f={geral:vGeral,totais:vTotais,aulas:vAulas,musicas:vMusicas,alunos:vAlunos,aspetos:vAspetos,historico:vHist,falta:vFalta,exercicio:vExercicio}[S.tab];
+  $('#app').innerHTML=f();
+  if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}}
+const legend=()=>`<div class="legend">${LV.map(l=>`<span>${l.e} ${l.t}</span>`).join('')}<span>▢ sem registo</span></div>`;
+const noAlunos=()=>`<div class="empty"><b>Ainda não há alunos</b>Adiciona-os no separador Alunos.<div style="margin-top:10px"><button class="btn pri" data-act="tab" data-k="alunos">Ir para Alunos</button></div></div>`;
+
+function destMes(res){const dq=sugDestaques(res,[]),opts=destOpts(res.crits),o={};Object.entries(dq).forEach(([id,k])=>{const x=opts.find(y=>y.k===k);if(x)o[id]=x.t});return o}
+function vGeral(){const m=S.mes,res=calcMes(m),{rows,aulas,sem}=res,W=vencedores(m,res),win=W.rows[0],pa=pesoAud(),dq=destMes(res);
+  const mot={};sem.forEach(s=>mot[s.motivo||'Sem motivo']=(mot[s.motivo||'Sem motivo']||0)+1);
+  const audD=audAulas(m),nR=rondasMes(m).length;
+  let h=`<div class="kpis">
+   <div class="kpi"><div class="l">Aulas dadas</div><div class="v">${aulas.length}</div><div class="s">${aulas.length?aulas.map(a=>dLabel(a.id).split(', ')[1]).join(' · '):'Nenhuma registada'}</div></div>
+   <div class="kpi"><div class="l">Sem aula</div><div class="v">${sem.length}</div><div class="s">${Object.entries(mot).map(([k,v])=>esc(k)+(v>1?' ×'+v:'')).join(' · ')||'—'}</div></div>
+   <div class="kpi"><div class="l">Audição</div><div class="v">${nR?(audD.length?audD.map(a=>dLabel(a.id).split(', ')[1]).join(' · '):'Sim'):'—'}</div><div class="s">${nR?nR+' '+(nR===1?'ronda':'rondas'):'Ainda não houve'}</div></div>
+  </div>`;
+  if(!Object.keys(S.alunos).length)return h+`<section class="block"><div class="bh"><h2>Classificação</h2></div>${noAlunos()}</section>`;
+  if(win)h+=W.rows.map(r=>vVencedor(m,r,W)).join('');
+  h+=`<section class="block"><div class="bh"><h2>Classificação de ${mLabel(m)}</h2><span class="small">Nota final = Audição ${pa}% + Aulas ${pesoAul()}%${pesoMus()?' + Músicas '+pesoMus()+'%':''}</span></div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:760px"><colgroup><col style="width:44px"><col style="width:230px"><col style="width:200px"><col style="width:120px"><col style="width:100px">${pesoMus()?'<col style="width:120px">':''}<col></colgroup>
+  <thead><tr><th>#</th><th>Aluna</th><th>Nota final</th><th class="num">Audição</th><th class="num">Aulas</th>${pesoMus()?'<th class="num">Músicas</th>':''}<th>💪 Destacou-se em</th></tr></thead><tbody>
+  ${rows.map(r=>{const isW=W.ids.includes(r.id);return `<tr class="${isW?'win':''}"><td><b>${r.pos??'—'}</b></td><td><div class="row" style="flex-wrap:nowrap">${avatar(r.id,'xs')}<div><a href="#" data-act="aluno" data-id="${r.id}" style="color:inherit;font-weight:700">${esc(r.nome)}</a>${isW?`<div><span class="pill gold">⭐ ${trat(r.id)} do mês</span></div>`:''}</div></div></td>
+   <td>${r.total==null?'<span class="muted">Sem avaliações</span>':`<div class="score"><div class="bar"><i style="width:${r.total.toFixed(2)}%"></i></div><span>${fmt(r.total)}</span></div>`}</td>
+   <td class="num">${r.aud==null?'<span class="muted">—</span>':`${fmt(r.aud)}<div class="small muted nw">${n2s(r.audPts)} de ${n2s(r.audMax)} pts</div>`}</td>
+   <td class="num">${r.sem==null?'<span class="muted">—</span>':fmt(r.sem)}</td>
+   ${pesoMus()?`<td class="num">${r.musP==null?'<span class="muted">—</span>':`${fmt(r.musP)}<div class="small muted nw">${r.musN} de ${metaMus()} aprendidas</div>`}</td>`:''}
+   <td>${dq[r.id]?`<span class="pill sky">${esc(dq[r.id])}</span>`:'<span class="muted">—</span>'}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="bb small explain"><b>Como se lê:</b> a nota final junta a audição, as avaliações das aulas${pesoMus()?' e as músicas aprendidas (cada música aprendida a cantar ou a tocar conta 1; a meta são '+metaMus()+' por mês)':''} deste mês; o 1.º lugar é a aluna do mês (em empate, desempata a audição). "Destacou-se em" é o aspeto em que cada uma foi melhor este mês — dá para um pequeno prémio a todas. O detalhe de cada aspeto está em Totais.</div></section>`;
+  return h+vDestaques(m,res,W.ids)}
+const n2s=v=>Number.isInteger(v)?String(v):v.toLocaleString('pt-PT',{maximumFractionDigits:2});
+function vVencedor(m,win,W){const nome=S.alunos[win.id]?.nome||win.nome;
+  return `<section class="block winner"><div class="bh"><h2>⭐ ${trat(win.id)} do mês · ${mLabel(m)}</h2>${emCurso(m)?'<span class="pill gold">Provisório: o mês ainda está a decorrer</span>':''}</div>
+  <div class="bb wbody">${avatar(win.id,'',win)}
+   <div class="grid" style="gap:8px;align-content:center"><div class="wname">${esc(nome)}</div><div class="muted">Nota final: ${fmt(win.total)}${W.empate&&W.ids.length===1?' · desempate pela '+W.criterio:''}</div>
+   <div class="row">${S.alunos[win.id]?fotoBtns(win.id):''}<button class="btn sm pri" data-act="cartaz" data-id="${win.id}">Ver cartaz</button></div><div class="small muted">A foto fica no perfil ${trat(win.id)==='Aluna'?'dela':'dele'} e serve para todos os meses.</div></div></div></section>`}
+function destOpts(crits){return [...crits.map(c=>({k:c.id,t:c.destaque||('Destaque: '+(c.curto||c.nome))})),{k:'audicao',t:'Destaque na audição',l:'Audição'},{k:'aud_tocar',t:'Destaque a tocar',l:'Audição · tocar'},{k:'aud_cantar',t:'Destaque a cantar',l:'Audição · cantar'}]}
+const dval=(r,k)=>k==='audicao'?r.aud:k==='aud_tocar'?r.audT:k==='aud_cantar'?r.audC:r.per[k];
+function sugDestaques(res,ids){const asp=destOpts(res.crits),val=dval;
+  const best={};asp.forEach(a=>best[a.k]=Math.max(-1,...res.rows.map(r=>val(r,a.k)??-1)));
+  const used=new Set(),out={};
+  res.rows.filter(r=>!ids.includes(r.id)).forEach(r=>{const beat=k=>res.rows.filter(o=>o.id!==r.id&&(val(o,k)??-1)>=val(r,k)).length;
+    const c=asp.filter(a=>val(r,a.k)!=null).sort((a,b)=>beat(a.k)-beat(b.k)||(val(r,b.k)-val(r,a.k)));
+    const p=c.find(a=>!used.has(a.k))||c[0];if(p){used.add(p.k);out[r.id]=p.k}});
+  return out}
+function vDestaques(m,res,ids){const others=res.rows.filter(r=>!ids.includes(r.id));if(!others.length)return '';
+  const saved=S.meses[m]?.destaques,sug=sugDestaques(res,ids),opts=destOpts(res.crits).filter(o=>!o.k.startsWith('aud_')||res.rows.some(r=>dval(r,o.k)!=null)),val=dval;
+  return `<section class="block"><div class="bh"><h2>Destaques do mês</h2><span class="row">${saved?'<span class="pill navy">Guardados</span>':'<span class="small">Sugeridos pelo melhor aspeto de cada um</span>'}<button class="btn sm pri" data-act="savedq">Guardar destaques</button></span></div>
+  <div class="bb small explain"><b>O que é:</b> um reconhecimento para quem não ganhou. Cada uma recebe o nome do aspeto em que foi melhor este mês (ex.: "Capas organizadas"), para também levar um pequeno prémio. A página sugere; podes mudar e depois carregar em "Guardar destaques".</div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:560px"><colgroup><col style="width:24%"><col style="width:30%"><col><col style="width:110px"></colgroup><thead><tr><th>Aluno</th><th>Aspeto</th><th>Nome do destaque</th><th>Cartaz</th></tr></thead><tbody>
+  ${others.map(r=>{const k=saved?.[r.id]?.k??sug[r.id]??'',t=saved?.[r.id]?.titulo??(opts.find(o=>o.k===k)?.t||'');
+   return `<tr><td><b>${esc(r.nome)}</b></td><td><select id="dqk-${r.id}" data-act="dqk" data-al="${r.id}"><option value="">— sem destaque —</option>${opts.map(o=>`<option value="${o.k}" ${o.k===k?'selected':''}>${esc(o.l||S.criterios[o.k]?.curto||S.criterios[o.k]?.nome)}${val(r,o.k)!=null?' · '+fmt(val(r,o.k)):''}</option>`).join('')}</select></td>
+   <td><input type="text" id="dqt-${r.id}" value="${esc(t)}" placeholder="Ex.: Capas organizadas"></td><td><button class="btn sm" data-act="cartazdq" data-id="${r.id}">Ver cartaz</button></td></tr>`}).join('')}
+  </tbody></table></div></section>`}
+
+const fechada=a=>!!a&&a.tipo!=='sem'&&a.id<todayISO()&&!S.unlock[a.id];
+const diaAula=()=>{const v=S.config.geral?.diaAula;return typeof v==='number'?v:3};
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function wk(d){const x=new Date(d+'T12:00:00Z'),k=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-k);return x.toISOString().slice(0,10)}
+function previstas(m){const ids=Object.keys(S.aulas).sort();if(!ids.length)return [];const ini=wk(ids[0]),weeks=new Set(ids.map(wk)),[y,mo]=m.split('-').map(Number),out=[];
+  for(let d=1;d<=31;d++){const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCMonth()!==mo-1)break;if(dt.getUTCDay()!==diaAula())continue;const id=dt.toISOString().slice(0,10);if(wk(id)>=ini&&!weeks.has(wk(id)))out.push(id)}return out}
+function novaAulaDoc(d){const doc={id:d,tipo:'aula',notas:'',presencas:{},avaliacoes:{}};alunosAtivos().forEach(a=>doc.presencas[a.id]=true);return doc}
+function vAulas(){const m=S.mes,dias=diasDoMes(m),leg=S.meses[m]?.audicao?.rondas?.length,plan=previstas(m),hoje=todayISO();
+  const valid=id=>id==='legacy'?leg:id?.startsWith('plan:')?plan.includes(id.slice(5)):!!S.aulas[id]&&id.startsWith(m);
+  if(!valid(S.aulaSel)){const t=dias.find(a=>a.id===hoje)||(plan.find(p=>wk(p)===wk(hoje))&&{id:'plan:'+plan.find(p=>wk(p)===wk(hoje))});
+    S.aulaSel=t?t.id:dias.length?dias[dias.length-1].id:plan.length?'plan:'+plan[0]:(leg?'legacy':null)}
+  const all=[...dias.map(a=>({id:a.id,a})),...plan.map(p=>({id:p,plan:true}))].sort((x,y)=>x.id<y.id?-1:1);
+  const items=all.map(({id,a,plan:pl})=>{if(pl)return `<li><button data-act="selaula" data-id="plan:${id}" aria-current="${S.aulaSel==='plan:'+id}" class="prev"><span class="d">${cap(dLabel(id))}</span><span class="pill ${id<hoje?'':'sky'}" style="border-style:dashed">${id<hoje?'Por registar':'Prevista'}</span></button></li>`;
+    const n=Object.values(a.presencas||{}).filter(x=>x===true).length,t=Object.keys(a.presencas||{}).length;
+    return `<li><button data-act="selaula" data-id="${a.id}" aria-current="${S.aulaSel===a.id}"><span class="d">${cap(dLabel(a.id))}${fechada(a)?' <span title="Fechada">🔒</span>':''}</span>${a.tipo==='sem'?`<span class="pill">${esc(a.motivo||'Sem aula')}</span>`:`<span class="row" style="gap:6px">${a.audicao?.ativa?`<span class="pill gold">🎤 Audição${audMes(a)!==a.id.slice(0,7)?' de '+mLabel(audMes(a)).split(' ')[0]:''}</span>`:''}<span class="small muted">${n}/${t}</span></span>`}</button></li>`});
+  if(leg)items.unshift(`<li><button data-act="selaula" data-id="legacy" aria-current="${S.aulaSel==='legacy'}"><span class="d">Audição sem dia</span><span class="pill gold">🎤 Audição</span></button></li>`);
+  const list=items.length?`<ul class="dlist">${items.join('')}</ul>`:`<div class="empty"><b>Sem dias registados</b>Regista a primeira aula; a partir daí aparecem as próximas aulas previstas.</div>`;
+  let det='';const a=S.aulas[S.aulaSel],al0=alunosDoMes(m);
+  if(S.aulaSel==='legacy')det=`<section class="block"><div class="bh"><h2>🎤 Audição de ${mLabel(m)} · sem dia</h2></div>
+    <div class="bb row"><span class="small">Registada antes de haver aulas no dashboard. Se souberes o dia, passa-a para essa aula:</span><input type="date" id="legdia" style="width:auto" min="${m}-01" max="${m}-31"><button class="btn sm" data-act="movelegacy">Passar para este dia</button></div>
+    ${rondasEditor('mes:'+m,S.meses[m].audicao.rondas,al0)}</section>`;
+  else if(S.aulaSel?.startsWith('plan:')){const d=S.aulaSel.slice(5);
+    det=`<section class="block"><div class="bh"><h2>Aula prevista · ${dLabel(d)}</h2><span class="pill sky">${d<hoje?'Por registar':'Prevista'}</span></div><div class="bb grid" style="gap:16px">
+     <div class="grid" style="gap:6px"><b>A aula foi neste dia?</b><div class="row"><button class="btn pri" data-act="planreg" data-id="${d}">Registar aula de ${dLabel(d)}</button></div></div>
+     <div class="grid" style="gap:6px"><b>Foi noutro dia?</b><div class="row"><input type="date" id="plandia" value="${d}" style="width:auto"><button class="btn" data-act="planmove" data-id="${d}">Registar nesse dia</button></div></div>
+     <div class="grid" style="gap:6px"><b>Não houve aula nesta semana?</b><div class="row"><select id="planmot" style="width:auto">${['Férias','Feriado','Doença','Sem aula'].map(x=>`<option>${x}</option>`).join('')}</select><input type="text" id="planmot2" placeholder="Outro motivo (opcional)" style="width:auto"><button class="btn" data-act="plansem" data-id="${d}">Marcar sem aula</button></div></div>
+    </div></section>`}
+  else if(!a)det=`<section class="block"><div class="bh"><h2>Aula</h2></div><div class="empty">Escolhe um dia na lista ou regista uma aula nova.</div></section>`;
+  else if(a.tipo==='sem')det=`<section class="block"><div class="bh"><h2>${cap(dLabel(a.id))} · sem aula</h2><span id="cf-${a.id}">${delBtn('delaula',a.id,'Apagar dia')}</span></div><div class="bb grid">
+    <label class="f">Motivo<input type="text" id="motivo-${a.id}" data-act="motivo" data-id="${a.id}" value="${esc(a.motivo||'')}"></label></div></section>`;
+  else{const allC=critAtivos().filter(c=>c.tipo!=='presenca'),na=a.naoAplica||[],crits=allC.filter(c=>!na.includes(c.id)),al=alunosDiaAula(a),isA=a.audicao?.ativa,L=fechada(a),past=a.id<hoje;
+    det=`<section class="block ${isA?'winner':''}"><div class="bh"><h2>${isA?'🎤 Audição · ':''}Aula de ${dLabel(a.id)}</h2><span class="row">
+      ${L?'':`<button class="btn sm" data-act="allpres" data-id="${a.id}">Todos presentes</button>${isA?`<span id="cf-aud-${a.id}"><button class="btn sm" data-act="ask" data-do="delaud" data-id="${a.id}" data-box="cf-aud-${a.id}">Tirar audição</button></span>`:`<button class="btn sm" data-act="setaud" data-id="${a.id}">🎤 Esta aula é a audição</button>`}<span id="cf-${a.id}">${delBtn('delaula',a.id,'Apagar aula')}</span>`}</span></div>
+    ${past?`<div class="bb lockbar">${L?`<span>🔒 <b>Aula fechada.</b> O que já foi avaliado não se altera; só dá para preencher o que ficou vazio.</span><button class="btn sm" data-act="unlock" data-id="${a.id}">Corrigir</button>`:`<span>✏️ <b>Em correção.</b> Tudo pode ser alterado até fechares.</span><button class="btn sm pri" data-act="relock" data-id="${a.id}">Fechar outra vez</button>`}</div>`:''}
+    <div class="bb grid" style="gap:6px"><span class="small" style="font-weight:600">O que se avalia nesta aula ${L?'':'<span class="muted" style="font-weight:400">· toca para tirar o que não se aplica</span>'}</span>
+      <div class="chips">${allC.map(c=>`<button class="chip" data-act="na" data-id="${a.id}" data-c="${c.id}" aria-pressed="${!na.includes(c.id)}" ${L?'disabled':''}>${na.includes(c.id)?'':'✓ '}${esc(c.curto||c.nome)}</button>`).join('')}</div>
+      ${na.length?`<span class="small muted">Não se aplica: ${na.map(k=>esc(S.criterios[k]?.curto||S.criterios[k]?.nome||'')).filter(Boolean).join(', ')}. Não conta para a nota.</span>`:''}</div>
+    ${musAulaBloco(a,L)}
+    <div class="bb"><label class="f">Tema e notas da aula<textarea id="notas-${a.id}" data-act="notasaula" data-id="${a.id}" placeholder="O que se trabalhou, recados…" ${L&&a.notas?'readonly':''}>${esc(a.notas||'')}</textarea></label></div>
+    ${al.length?`<div class="scroll"><table><thead><tr><th>Aluno</th><th class="c">Presença</th>${crits.map(c=>`<th class="c" title="${esc(c.descricao||c.nome)}">${esc(c.curto||c.nome)}</th>`).join('')}</tr></thead><tbody>
+    ${al.map(s=>{const p=a.presencas?.[s.id];return `<tr><td><b>${esc(s.nome)}</b>${s.instrumento?`<div class="small muted">${esc(s.instrumento)}</div>`:''}</td>
+      <td class="c"><button class="pres ${p===true?'yes':p===false?'no':''}" data-act="pres" data-id="${a.id}" data-al="${s.id}" ${L?'disabled':''}>${p===true?'Presente':p===false?'Faltou':'—'}</button></td>
+      ${crits.map(c=>cell('aula',a.id,s.id,c.id,a.avaliacoes?.[s.id]?.[c.id],p===false,L)).join('')}</tr>`}).join('')}
+    </tbody></table></div>`:noAlunos()}
+    <div class="bb">${legend()}</div>${isA?rondasEditor('aula:'+a.id,a.audicao.rondas||[],al):''}
+    ${(a.correcoes||[]).length?`<div class="bb small muted"><b>Correções:</b> ${a.correcoes.map(c=>`${esc(c.data)}: ${esc(c.motivo)}`).join(' · ')}</div>`:''}</section>`}
+  return `<div class="aulas-layout"><section class="block"><div class="bh"><h2>Dias de ${mLabel(m).split(' ')[0]}</h2></div>
+    <div class="bb grid" style="gap:10px"><div class="row"><button class="btn pri" data-act="novaaula">+ Registar aula</button><button class="btn" data-act="semaula">+ Sem aula</button></div>
+    <label class="row small" style="gap:6px">Aulas à<select id="diaaula" data-act="diaaula" style="width:auto">${DIAS.map((d,i)=>`<option value="${i}" ${i===diaAula()?'selected':''}>${d}</option>`).join('')}</select></label></div>${list}</section>${det}</div>`}
+function alunosDiaAula(a){const ids=new Set(alunosAtivos().map(x=>x.id));Object.keys(a.presencas||{}).forEach(i=>ids.add(i));return [...ids].filter(i=>S.alunos[i]).map(i=>S.alunos[i]).sort(byName)}
+function cell(kind,doc,al,c,v,dis,L){const l=LV.find(x=>x.v===v),lk=L&&l;
+  return `<td class="c"><button class="cell ${l?'set':''} ${lk?'lockd':''}" data-act="pick" data-kind="${kind}" data-doc="${doc}" data-al="${al}" data-c="${c}" ${dis||lk?'disabled':''} ${dis?'title="Faltou"':lk?'title="Aula fechada"':''} aria-label="${l?l.t:'Sem registo'}">${dis?'–':l?l.e:''}</button></td>`}
+function delBtn(act,id,label,ref){return `<button class="btn sm" data-act="ask" data-do="${act}" data-id="${id}" ${ref?`data-ref="${ref}"`:''}>${label}</button>`}
+
+const TIPOS=[['','Tocou/cantou?'],['tocar','🎸 Tocou'],['cantar','🎤 Cantou'],['ambos','🎸🎤 Ambos']];
+const tipoTxt=k=>({tocar:'Tocou',cantar:'Cantou',ambos:'Tocou e cantou'}[k]||'');
+function allRondas(){return [...Object.values(S.meses).flatMap(m=>m.audicao?.rondas||[]),...Object.values(S.aulas).flatMap(a=>a.audicao?.rondas||[])]}
+function rondasOf(ref){const [k,id]=ref.split(':'),o=k==='aula'?S.aulas[id]:getMes(id);o.audicao=o.audicao||{rondas:[]};o.audicao.rondas=o.audicao.rondas||[];return o.audicao.rondas}
+function saveRef(ref,wait){const [k,id]=ref.split(':');save(k==='aula'?'aulas':'meses',id,wait)}
+function rondasMes(m){return [...(S.meses[m]?.audicao?.rondas||[]),...audAulas(m).flatMap(a=>a.audicao.rondas||[])]}
+function rondasEditor(ref,rondas,al){const [rk,rid]=ref.split(':'),au=rk==='aula'?S.aulas[rid]:null,L=fechada(au),ro=v=>L&&v!=null&&v!==''?'readonly':'';
+  const cp=au?`<label class="row small" style="gap:6px;font-weight:600">Conta para a eleição de<select data-act="contapara" data-id="${rid}" style="width:auto" ${L?'disabled':''}>${[mAdd(rid.slice(0,7),-1),rid.slice(0,7)].map(m=>`<option value="${m}" ${audMes(au)===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label>`:'';
+  const num=(r,f,v,ph,a)=>`<input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="pts" id="rd-${r.id}-${f}${a?'-'+a:''}" data-act="rd" data-ref="${ref}" data-r="${r.id}" data-f="${f}" ${a?`data-al="${a}"`:''} value="${v??''}" placeholder="${ph}" ${ro(v)}>`;
+  const tot=id=>{let p=0,mx=0;rondas.forEach(r=>{const v=r.pontos?.[id],x=Number(r.max);if(typeof v==='number'&&x>0){p+=v;mx+=x}});return mx?{p,mx,pc:p/mx*100}:null};
+  const mus=[...new Set([...musLista().map(m=>m.nome),...allRondas().flatMap(r=>Object.values(r.musica||{}))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  return `<datalist id="musicas">${mus.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="bb row sp"><span class="row"><h3 class="sub">🎤 Audição</h3>${cp}</span><button class="btn sm pri" data-act="addronda" data-ref="${ref}">+ Ronda</button></div>
+  ${rondas.length?`<div class="scroll"><table style="min-width:${380+al.length*190}px"><thead><tr><th>Ronda</th><th>Avaliada por</th><th class="c">Máximo</th>${al.map(s=>`<th class="c">${esc(s.nome)}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${rondas.map(r=>`<tr><td><input type="text" class="rname" id="rd-${r.id}-nome" data-act="rd" data-ref="${ref}" data-r="${r.id}" data-f="nome" value="${esc(r.nome||'')}" ${ro(r.nome)}></td>
+    <td><input type="text" class="rname" id="rd-${r.id}-avaliador" data-act="rd" data-ref="${ref}" data-r="${r.id}" data-f="avaliador" value="${esc(r.avaliador||'')}" placeholder="Eu" ${ro(r.avaliador)}></td>
+    <td class="c">${num(r,'max',r.max,'pts')}</td>${al.map(s=>`<td><div class="pcell">${num(r,'pt',r.pontos?.[s.id],'pts',s.id)}
+      <select id="rd-${r.id}-tipo-${s.id}" data-act="rd" data-ref="${ref}" data-r="${r.id}" data-f="tipo" data-al="${s.id}" aria-label="Tocou ou cantou" ${L&&r.tipo?.[s.id]?'disabled':''}>${TIPOS.map(([k,t])=>`<option value="${k}" ${(r.tipo?.[s.id]||'')===k?'selected':''}>${t}</option>`).join('')}</select>
+      <input type="text" list="musicas" id="rd-${r.id}-musica-${s.id}" data-act="rd" data-ref="${ref}" data-r="${r.id}" data-f="musica" data-al="${s.id}" value="${esc(r.musica?.[s.id]||'')}" placeholder="Música" ${ro(r.musica?.[s.id])}></div></td>`).join('')}
+    <td class="num">${L?'':`<span id="cf-${r.id}">${delBtn('delronda',r.id,'Apagar',ref)}</span>`}</td></tr>`).join('')}
+  </tbody><tfoot><tr><th colspan="3">Total</th>${al.map(s=>{const t=tot(s.id);return `<th class="c" style="text-transform:none;letter-spacing:0">${t?`<span style="color:var(--ink);font-size:14px">${fmt(t.pc)}</span><div>${n2s(t.p)} de ${n2s(t.mx)} pts</div>`:'—'}</th>`}).join('')}<th></th></tr></tfoot></table></div>`
+  :`<div class="empty" style="padding-top:6px">Cria uma linha por ronda, com o máximo de pontos dessa ronda.</div>`}
+  <div class="bb muted small">Escreve os pontos diretamente (números inteiros). Em cada ronda, para cada aluno: pontos, se tocou, cantou ou ambos, e a música. Máximo = pontos que cada aluno podia ganhar na ronda. Em branco = não participou (não conta); 0 conta como 0.</div>`}
+
+function vAlunos(){const all=Object.values(S.alunos).sort(byName),ina=S.alFiltro==='inativos',list=all.filter(a=>ina?a.ativo===false:a.ativo!==false);
+  const wins={};allMonths().forEach(m=>vencedores(m).ids.forEach(i=>wins[i]=(wins[i]||0)+1));
+  return `<section class="block"><div class="bh"><h2>Alunos</h2><span class="row"><span class="seg"><button data-act="alf" data-k="ativos" aria-pressed="${!ina}">Ativos</button><button data-act="alf" data-k="inativos" aria-pressed="${ina}">Inativos</button></span>
+   <button class="btn sm pri" data-act="novoaluno">+ Aluno</button><button class="btn sm" data-act="varios">+ Vários</button></span></div>
+  ${list.length?`<div class="scroll"><table style="table-layout:fixed;min-width:560px"><colgroup><col><col style="width:22%"><col style="width:16%"><col style="width:230px"></colgroup><thead><tr><th>Nome</th><th>Instrumento</th><th class="c">⭐ Aluno do mês</th><th></th></tr></thead><tbody>
+  ${list.map(a=>`<tr><td><div class="row" style="flex-wrap:nowrap">${avatar(a.id,'xs')}<div style="min-width:0"><a href="#" data-act="aluno" data-id="${a.id}" style="color:inherit;font-weight:700">${esc(a.nome)}</a>${a.nota?`<div class="small muted">${esc(a.nota)}</div>`:''}</div></div></td><td>${esc(a.instrumento||'—')}</td><td class="c">${wins[a.id]?`<span class="pill gold">⭐ ${wins[a.id]}×</span>`:'<span class="muted">—</span>'}</td>
+   <td class="num"><span id="cf-${a.id}" class="row" style="justify-content:flex-end"><button class="btn sm" data-act="editaluno" data-id="${a.id}">Editar</button>
+   <button class="btn sm" data-act="toggleal" data-id="${a.id}">${a.ativo===false?'Reativar':'Desativar'}</button>${temDados('aluno',a.id)?'':delBtn('delaluno',a.id,'Apagar')}</span></td></tr>`).join('')}
+  </tbody></table></div>`:(ina?`<div class="empty">Não há alunos inativos. Quem sai fica aqui, com o histórico guardado.</div>`:`<div class="empty"><b>Ainda não há alunos</b>Adiciona um a um ou vários de uma vez.</div>`)}</section>`}
+
+function vAspetos(){const all=Object.values(S.criterios).sort(byOrd),pa=pesoAud(),sw=critAtivos().reduce((x,c)=>x+(Number(c.peso)||1),0);
+  const row=c=>`<tr><td><b>${esc(c.nome)}</b>${c.descricao?`<div class="small muted">${esc(c.descricao)}</div>`:''}</td><td>${esc(c.curto||'')}</td><td class="c">×${c.peso||1}</td><td class="num">${c.ativo===false||!sw?'—':fmt((Number(c.peso)||1)/sw*pesoAul())}</td>
+   <td class="num"><span id="cf-${c.id}" class="row" style="justify-content:flex-end"><button class="btn sm" data-act="editcrit" data-id="${c.id}">Editar</button><button class="btn sm" data-act="togglecrit" data-id="${c.id}">${c.ativo===false?'Reativar':'Desativar'}</button>${c.tipo!=='presenca'&&!temDados('crit',c.id)?delBtn('delcrit',c.id,'Apagar'):''}</span></td></tr>`;
+  const tbl=(t,arr)=>`<section class="block"><div class="bh"><h2>${t}</h2></div>${arr.length?`<div class="scroll"><table style="table-layout:fixed;min-width:760px"><colgroup><col><col style="width:14%"><col style="width:8%"><col style="width:11%"><col style="width:300px"></colgroup><thead><tr><th>Aspeto</th><th>Curto</th><th class="c">Peso</th><th class="num">Na nota final</th><th></th></tr></thead><tbody>${arr.map(row).join('')}</tbody></table></div>`:'<div class="empty">Nenhum.</div>'}</section>`;
+  return `<div class="grid"><section class="block"><div class="bh"><h2>Ponderação da nota final</h2></div><div class="bb row" style="gap:14px">
+   <label class="f" style="width:150px">🎤 Audição<select id="pesoaud" data-act="pesoaud">${Array.from({length:21},(_,i)=>i*5).map(n=>`<option value="${n}" ${n===pa?'selected':''}>${n}%</option>`).join('')}</select></label>
+   <label class="f" style="width:150px">♪ Músicas<select id="pesomus" data-act="pesomus">${Array.from({length:21},(_,i)=>i*5).filter(n=>n+pa<=100).map(n=>`<option value="${n}" ${n===pesoMusCfg()?'selected':''}>${n}%</option>`).join('')}</select>${registoMus()?'<span class="h">Em pausa até terminares o registo das músicas</span>':''}</label>
+   <div class="f" style="font-size:13px">📋 Aulas (aspetos em baixo)<div style="font-family:var(--f-display);font-size:22px;font-weight:700">${pesoAul()}%</div></div>
+   <label class="f" style="width:190px">Meta de músicas por mês<select id="metamus" data-act="metamus">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===metaMus()?'selected':''}>${n} ${n===1?'aprendizagem':'aprendizagens'}</option>`).join('')}</select></label>
+   <span class="muted small" style="flex-basis:100%">Aulas = média dos aspetos avaliados em cada aula. Músicas = quantas músicas cada aluna aprendeu no mês (a cantar ou a tocar, cada uma conta 1) em relação à meta; conta a partir de ${fmtD(musDesde())}, para não contar o repertório que já sabiam. Mudar a ponderação atualiza a nota de todos os meses.</span></div></section>
+   <div class="row sp"><span></span><button class="btn pri" data-act="novocrit">+ Aspeto</button></div>
+   ${tbl('Em uso',all.filter(c=>c.ativo!==false))}${all.some(c=>c.ativo===false)?tbl('Desativados',all.filter(c=>c.ativo===false)):''}</div>`}
+
+function calcTotais(){const ms=allMonths().filter(m=>calcMes(m).rows.some(r=>r.total!=null)),por={};
+  const M={};ms.forEach(m=>{const res=calcMes(m);M[m]={res,ids:vencedores(m,res).ids}});
+  const ids=new Set();ms.forEach(m=>M[m].res.rows.forEach(r=>ids.add(r.id)));
+  const rows=[...ids].map(id=>{let t=[],sm=[],ap=0,am=0,pres=0,reg=0,wins=0,dq=0;const per={};
+    ms.forEach(m=>{const r=M[m].res.rows.find(x=>x.id===id);if(!r)return;per[m]={total:r.total,win:M[m].ids.includes(id)};
+      if(r.total!=null)t.push(r.total);if(r.sem!=null)sm.push(r.sem);ap+=r.audPts||0;am+=r.audMax||0;pres+=r.pres;reg+=r.reg;if(M[m].ids.includes(id))wins++;if(S.meses[m]?.destaques?.[id])dq++});
+    return {id,nome:S.alunos[id]?.nome||'',media:mean(t),sem:mean(sm),aud:am?ap/am*100:null,ap,am,pres,reg,wins,dq,per,nMeses:t.length}});
+  rows.sort((a,b)=>(b.media??-1)-(a.media??-1)||a.nome.localeCompare(b.nome,'pt'));
+  let pos=0,last=null;rows.forEach((r,i)=>{if(r.media==null){r.pos=null;return}if(last===null||Math.abs(r.media-last)>1e-9){pos=i+1;last=r.media}r.pos=pos});
+  return {ms,rows}}
+function aspTotais(){const crits=critAtivos().filter(c=>c.tipo!=='presenca'),aulas=Object.values(S.aulas).filter(a=>a.tipo!=='sem');
+  const ids=new Set();aulas.forEach(a=>Object.keys(a.avaliacoes||{}).forEach(i=>S.alunos[i]&&ids.add(i)));
+  const rows=[...ids].map(id=>{const per={},n={};crits.forEach(c=>{const v=[];aulas.forEach(a=>{if(a.presencas?.[id]===false||(a.naoAplica||[]).includes(c.id))return;const x=a.avaliacoes?.[id]?.[c.id];if(typeof x==='number')v.push(x)});per[c.id]=v.length?mean(v)/2*100:null;n[c.id]=v.length});
+    const vals=crits.filter(c=>per[c.id]!=null),mx=Math.max(...vals.map(c=>per[c.id])),mnv=Math.min(...vals.map(c=>per[c.id]));
+    return {id,nome:S.alunos[id].nome,per,n,forte:vals.length?vals.filter(c=>per[c.id]===mx):[],fraco:vals.length&&mx!==mnv?vals.filter(c=>per[c.id]===mnv):[]}}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  return {crits:crits.filter(c=>rows.some(r=>r.per[c.id]!=null)),rows}}
+const nivelCls=v=>v==null?'':v>=75?'lv3':v>=40?'lv2':'lv1';
+const nivelEmo=v=>v==null?'':v>=75?'⭐':v>=40?'🙂':'😐';
+function vRepTotais(){const als=alunosAtivos(),lst=musLista();if(!lst.length||!als.length)return '';
+  const ev=musEventos(),ms=[...new Set([...ev.map(e=>e.d.slice(0,7)),todayISO().slice(0,7)])].filter(m=>m>=musDesde().slice(0,7)).sort();
+  const rows=als.map(a=>({a,c:lst.filter(mu=>canAl(mu,a.id).v==='aprendido').length,t:lst.filter(mu=>tocAl(mu,a.id).v==='aprendido').length,l:lst.filter(mu=>canAl(mu,a.id).v==='aprender'||tocAl(mu,a.id).v==='aprender').length,per:Object.fromEntries(ms.map(m=>[m,ev.filter(e=>e.al===a.id&&e.d.startsWith(m)).length]))})).sort((x,y)=>(y.c+y.t)-(x.c+x.t)||x.a.nome.localeCompare(y.a.nome,'pt'));
+  return `<section class="block"><div class="bh"><h2>Repertório</h2><span class="small">${lst.length} músicas no grupo</span></div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:${560+ms.length*110}px"><colgroup><col style="width:200px"><col style="width:120px"><col style="width:120px"><col style="width:120px">${ms.map(()=>'<col style="width:110px">').join('')}</colgroup>
+  <thead><tr><th>Aluna</th><th class="c">🎤 Já canta</th><th class="c">Já toca</th><th class="c">A aprender</th>${ms.map(m=>`<th class="c">Novas em ${mLabel(m).split(' ')[0].slice(0,3)}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><div class="row" style="flex-wrap:nowrap">${avatar(r.a.id,'xs')}<b>${esc(r.a.nome)}</b></div></td><td class="c"><b style="font-size:17px">${r.c}</b></td><td class="c"><b style="font-size:17px">${instIco(r.a.instrumento)} ${r.t}</b></td><td class="c">${r.l}</td>
+   ${ms.map(m=>`<td class="c">${r.per[m]?`<b>+${r.per[m]}</b>`:'<span class="muted">0</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="bb small explain"><b>Como se lê:</b> quantas músicas cada uma já sabe cantar e tocar, e quantas aprendeu em cada mês${pesoMus()?` (conta para a nota do mês: meta de ${metaMus()} por mês)`:''}. ${registoMus()?'Ainda estás a registar o repertório: por agora não conta para a nota.':'Conta a partir de '+fmtD(musDesde())+'.'}</div></section>`}
+function vAspTotais(){const {crits,rows}=aspTotais();if(!rows.length)return '';const nm=cs=>cs.map(c=>esc(c.curto||c.nome)).join(', ');
+  return `<section class="block"><div class="bh"><h2>Aspetos das aulas</h2><span class="small">média de todas as aulas avaliadas</span></div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:${250+crits.length*96+300}px"><colgroup><col style="width:200px">${crits.map(()=>'<col style="width:96px">').join('')}<col style="width:150px"><col style="width:150px"></colgroup>
+  <thead><tr><th>Aluna</th>${crits.map(c=>`<th class="c" title="${esc(c.descricao||c.nome)}">${esc(c.curto||c.nome)}</th>`).join('')}<th>💪 Ponto forte</th><th>🎯 A melhorar</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><div class="row" style="flex-wrap:nowrap">${avatar(r.id,'xs')}<b>${esc(r.nome)}</b></div></td>
+   ${crits.map(c=>{const v=r.per[c.id];return `<td class="c lvcell ${nivelCls(v)}" title="${r.n[c.id]} ${r.n[c.id]===1?'avaliação':'avaliações'}">${v==null?'<span class="muted">—</span>':`<span class="lve">${nivelEmo(v)}</span>${fmt(v)}`}</td>`}).join('')}
+   <td class="small"><b>${nm(r.forte)||'—'}</b></td><td class="small"><b>${nm(r.fraco)||'—'}</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="bb small explain legend" style="gap:14px"><span><span class="swatch lv3"></span>⭐ 75% ou mais</span><span><span class="swatch lv2"></span>🙂 entre 40% e 75%</span><span><span class="swatch lv1"></span>😐 menos de 40%</span>
+   <span style="flex-basis:100%"><b>Como se lê:</b> cada quadrado é a média desse aspeto em todas as aulas (⭐ = 100%, 🙂 = 50%, 😐 = 0%). O ponto forte é onde está melhor; o "a melhorar" é onde tem mais margem para subir.</span></div></section>`}
+function vTotais(){const {ms,rows}=calcTotais(),mn=m=>cap(mLabel(m).split(' ')[0]);
+  if(!rows.length)return `<section class="block"><div class="bh"><h2>Totais</h2></div><div class="empty"><b>Ainda sem pontuações</b>Os totais aparecem quando houver aulas avaliadas ou audições.</div></section>`;
+  const ex=rows.find(r=>ms.filter(m=>r.per[m]?.total!=null).length>1)||rows[0],exM=ms.filter(m=>ex.per[m]?.total!=null);
+  const pr=r=>{const o={};ms.forEach(m=>{const x=M2[m]?.find(y=>y.id===r.id);o[m]=x});return o};
+  const M2={};ms.forEach(m=>M2[m]=calcMes(m).rows);
+  const aRows=rows.map(r=>{let p=0,x=0;const per={};ms.forEach(m=>{const y=M2[m].find(z=>z.id===r.id);if(y&&y.audMax){per[m]={p:y.audPts,x:y.audMax};p+=y.audPts;x+=y.audMax}});return {...r,ap:p,ax:x,aper:per}}).sort((a,b)=>b.ap-a.ap||a.nome.localeCompare(b.nome,'pt'));
+  return `<div class="grid">
+  <section class="block"><div class="bh"><h2>Classificação geral</h2><span class="small">desde ${mLabel(ms[0])}</span></div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:${420+ms.length*110}px"><colgroup><col style="width:44px"><col style="width:200px"><col style="width:190px">${ms.map(()=>'<col style="width:110px">').join('')}<col style="width:100px"></colgroup>
+  <thead><tr><th>#</th><th>Aluna</th><th>Média</th>${ms.map(m=>`<th class="num">${mn(m)}</th>`).join('')}<th class="c">Vezes ⭐</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${r.pos??'—'}</b></td><td><div class="row" style="flex-wrap:nowrap">${avatar(r.id,'xs')}<b>${esc(r.nome)}</b></div></td>
+   <td>${r.media==null?'—':`<div class="score"><div class="bar"><i style="width:${r.media.toFixed(2)}%"></i></div><span>${fmt(r.media)}</span></div>`}</td>
+   ${ms.map(m=>{const p=r.per[m];return `<td class="num ${p?.win?'wincell':''}">${p?.total==null?'<span class="muted">—</span>':(p.win?'⭐ ':'')+fmt(p.total)}</td>`}).join('')}
+   <td class="c">${r.wins||'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="bb small explain"><b>Como se lê:</b> cada mês tem uma nota final (a mesma da Visão geral). A <b>média</b> é a média dessas notas mensais${exM.length>1?`. Ex.: ${esc(ex.nome)} teve ${exM.map(m=>fmt(ex.per[m].total)+' em '+mLabel(m).split(' ')[0]).join(' e ')} → média ${fmt(ex.media)}`:''}. ⭐ = foi aluna do mês.</div></section>
+  <section class="block"><div class="bh"><h2>Pontos das audições</h2><span class="small">soma de todas as rondas</span></div>
+  <div class="scroll"><table style="table-layout:fixed;min-width:${420+ms.length*110}px"><colgroup><col style="width:44px"><col style="width:200px"><col style="width:190px">${ms.map(()=>'<col style="width:110px">').join('')}<col style="width:100px"></colgroup>
+  <thead><tr><th>#</th><th>Aluna</th><th>Total</th>${ms.map(m=>`<th class="num">${mn(m)}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${aRows.map((r,i)=>`<tr><td><b>${i+1}</b></td><td><div class="row" style="flex-wrap:nowrap">${avatar(r.id,'xs')}<b>${esc(r.nome)}</b></div></td>
+   <td><b style="font-size:17px">${n2s(r.ap)}</b> <span class="muted">de ${n2s(r.ax)} pontos</span></td>
+   ${ms.map(m=>`<td class="num">${r.aper[m]?`${n2s(r.aper[m].p)} <span class="muted small">de ${n2s(r.aper[m].x)}</span>`:'<span class="muted">—</span>'}</td>`).join('')}<td></td></tr>`).join('')}</tbody></table></div>
+  <div class="bb small explain"><b>Como se lê:</b> os pontos que cada aluna ganhou em todas as rondas das audições, e quantos podia ter ganho.</div></section>${vRepTotais()}${vAspTotais()}</div>`}
+
+function vFalta(){const lst=musLista(),chk=[['tom','Tom'],['link','Letra e acordes'],['youtube','YouTube']];
+  const rows=lst.map(mu=>{const f=chk.filter(([k])=>!String(mu[k]||'').trim()).map(([,l])=>l);if(/scribd\.com/i.test(mu.link||''))f.push('Letra pede conta (Scribd)');return {mu,f}}).filter(x=>x.f.length);
+  return `<section class="block"><div class="bh"><h2>Músicas com dados em falta</h2><span class="small">${rows.length} de ${lst.length} músicas</span></div>
+  ${rows.length?`<div class="bb"><ul class="mlist">${rows.map(({mu,f})=>`<li style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 180px"><b>${esc(mu.nome)}</b><div class="chips" style="margin-top:4px">${f.map(x=>`<span class="pill" style="border-style:dashed">Falta: ${esc(x)}</span>`).join('')}</div></div><button class="btn sm pri" data-act="editmus" data-id="${mu.id}">Preencher</button></li>`).join('')}</ul></div>`:'<div class="empty"><b>Está tudo preenchido 👏</b>Todas as músicas têm tom, letra e acordes e YouTube.</div>'}
+  <div class="bb small explain"><b>Como usar:</b> carrega em "Preencher", junta o que falta e guarda. A música sai desta lista sozinha. Quando acabares, pede ao Claude "atualiza a página das alunas" para elas verem as mudanças.</div></section>`}
+function vHist(){const list=allMonths().reverse(),wins=list.flatMap(m=>vencedores(m).rows.map(r=>({m,r})));
+  const gal=`<section class="block"><div class="bh"><h2>Galeria das alunas do mês</h2></div>${wins.length?`<div class="bb gallery">${wins.map(({m,r:w})=>`<button class="gcard" data-act="gomes" data-k="${m}">${avatar(w.id,'sm',w)}<b>${esc(w.nome)}</b><span class="small muted">${cap(mLabel(m))}${emCurso(m)?' · provisório':''}</span></button>`).join('')}</div>`:'<div class="empty">Ainda não há alunas do mês.</div>'}</section>`;
+  return `<div class="grid">${gal}${vBackup()}</div>`}
+
+/* ---------- cartaz ---------- */
+async function cartaz(id,dq){const m=S.mes,w=(dq?calcMes(m).rows:vencedores(m).rows).find(r=>r.id===id);if(!w)return;const nome=S.alunos[w.id]?.nome||w.nome;
+  const dqt=dq?(($('#dqt-'+id)?.value||S.meses[m]?.destaques?.[id]?.titulo||'').trim()||'Destaque do mês'):'',ac=dq?'#c9d3e3':'#f0c35a';
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  x.fillStyle='#1f3b73';x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=3;[140,1180].forEach(y0=>{for(let i=0;i<5;i++){const y=y0+i*20;x.beginPath();x.moveTo(70,y);x.lineTo(W-70,y);x.stroke()}});
+  x.textAlign='center';x.fillStyle=ac;x.font='700 76px "Bricolage Grotesque", sans-serif';x.fillText(dq?'Destaque do Mês':trat(w.id)+' do Mês',W/2,330);
+  x.fillStyle='#dbe7f8';x.font='600 44px "Nunito Sans", sans-serif';x.fillText(cap(mLabel(m)),W/2,400);
+  const cx=W/2,cy=720,r=260;x.beginPath();x.arc(cx,cy,r+14,0,Math.PI*2);x.fillStyle=ac;x.fill();
+  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();x.fillStyle='#2c4c8a';x.fillRect(cx-r,cy-r,2*r,2*r);
+  let ok=false;const fid=fotoAl(w.id,w);if(fid){try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=fotoUrl(fid)});
+    const s=Math.max(2*r/img.width,2*r/img.height),iw=img.width*s,ih=img.height*s;x.drawImage(img,cx-iw/2,cy-ih/2,iw,ih);ok=true}catch(e){}}
+  if(!ok){x.fillStyle='#ffffff';x.font='700 200px "Bricolage Grotesque", sans-serif';x.textBaseline='middle';x.fillText(nome.split(' ').map(p=>p[0]).slice(0,2).join(''),cx,cy+10);x.textBaseline='alphabetic'}
+  x.restore();
+  x.fillStyle=ac;x.font='120px sans-serif';x.fillText(dq?'🏅':'⭐',cx+r-10,cy-r+60);
+  x.fillStyle='#ffffff';x.font='700 88px "Bricolage Grotesque", sans-serif';x.fillText(nome,W/2,dq?1060:1100);
+  if(dq){let fs=56;x.fillStyle=ac;do{x.font='600 '+fs+'px "Nunito Sans", sans-serif';fs-=2}while(x.measureText(dqt).width>940&&fs>24);x.fillText(dqt,W/2,1145)}
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));if(!blob){status('Não consegui criar o cartaz.');return}
+  const url=URL.createObjectURL(blob),fname=`Cartaz ${dq?'Destaque':trat(w.id)} do Mes - ${cap(mLabel(m))} - ${nome}.jpg`;
+  cartazBlob={blob,fname};
+  modal('Cartaz',`<img src="${url}" alt="Cartaz de ${esc(nome)}" style="width:100%;border-radius:10px;display:block">
+   <div class="actions">${downloads?'<button class="btn pri" data-act="cartazdl">Descarregar imagem (JPG)</button>':''}</div>
+   <div class="small muted">Se o botão não funcionar, carrega com o botão direito (ou mantém o dedo) na imagem e escolhe "Guardar imagem".</div>`)}
+let cartazBlob=null;
+async function cartazDl(){if(!cartazBlob)return;try{await downloads.save({filename:cartazBlob.fname,data:cartazBlob.blob});status('Imagem descarregada')}catch(e){if(e.code!=='declined')status('Não foi possível descarregar: '+(e.message||e.code))}}
+let fotoAlvo=null;
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('decode'));i.src=src})}
+async function toJpeg(img,rot){const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k),c=document.createElement('canvas');
+  if(rot){c.width=h;c.height=w}else{c.width=w;c.height=h}const x=c.getContext('2d');
+  if(rot){x.translate(h,0);x.rotate(Math.PI/2)}x.drawImage(img,0,0,w,h);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.88))}
+async function prepFoto(file){const url=URL.createObjectURL(file);try{return await toJpeg(await loadImg(url))}finally{URL.revokeObjectURL(url)}}
+async function guardarFoto(id,blob){status('A enviar a foto…',true);
+  try{const r=await assets.upload(blob,{type:'image/jpeg'});const a=S.alunos[id];if(!a){status('Esse aluno já não existe.');return}
+    const old=a.foto;a.foto=r.id;save('alunos',id);if(modalOpen&&detId===id)detalheAluno(id);else render();status('Foto guardada no perfil de '+a.nome);
+    if(old&&old!==r.id){try{await assets.delete(old)}catch(e){}}}
+  catch(e){status('Não foi possível enviar a foto ('+(e.code||'erro')+'). '+(e.code==='not_granted'?'Aceita a permissão quando for pedida.':'Tenta outra vez.'))}}
+async function uploadFoto(file){const id=fotoAlvo;fotoAlvo=null;if(!file||!id)return;
+  const mus=id.startsWith('mu:')?id.slice(3):null;
+  status('A preparar a foto…',true);let blob;
+  try{blob=await prepFoto(file)}catch(e){status(/heic|heif/i.test(file.type+file.name)?'Fotos HEIC do iPhone não abrem aqui. Exporta-a como JPG e tenta outra vez.':'Não consegui abrir esta imagem. Experimenta um JPG ou PNG.');return}
+  if(!blob){status('Não consegui preparar a imagem. Experimenta outra.');return}
+  if(mus)await guardarFotoMus(mus,blob);else await guardarFoto(id,blob)}
+async function guardarFotoMus(id,blob,repl){status('A enviar a foto…',true);
+  try{const r=await assets.upload(blob,{type:'image/jpeg'});const mu=S.musicas[id];if(!mu){status('Essa música já não existe.');return}
+    const fs=[...(mu.fotos||[])];if(repl&&fs.includes(repl))fs[fs.indexOf(repl)]=r.id;else fs.push(r.id);mu.fotos=fs;save('musicas',id);
+    if(modalOpen&&detMus===id)detalheMus(id);else render();status('Foto guardada');if(repl){try{await assets.delete(repl)}catch(e){}}}
+  catch(e){status('Não foi possível enviar a foto ('+(e.code||'erro')+'). Tenta outra vez.')}}
+async function rodarFotoMus(id,f){status('A rodar a foto…',true);try{await guardarFotoMus(id,await toJpeg(await loadImg(fotoUrl(f)),true),f)}catch(e){status('Não consegui rodar a foto.')}}
+async function rodarFoto(id){const f=S.alunos[id]?.foto;if(!f)return;status('A rodar a foto…',true);
+  try{const blob=await toJpeg(await loadImg(fotoUrl(f)),true);await guardarFoto(id,blob)}catch(e){status('Não consegui rodar a foto.')}}
+
+/* ---------- músicas ---------- */
+const MTIPOS=[['','—'],['tocar','🎸 Tocar'],['cantar','🎤 Cantar'],['ambos','🎸🎤 Tocar e cantar']];
+const MEST=[['','—'],['aprender','A aprender'],['sabe','Já sabe']];
+const musLista=()=>Object.values(S.musicas).sort(byName);
+const normN=t=>(t||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function musAudicoes(mu){const n=normN(mu.nome),out=[];
+  const scan=(rs,m,d)=>(rs||[]).forEach(r=>Object.entries(r.musica||{}).forEach(([al,t])=>{if(normN(t)===n)out.push({m,d,al,tipo:r.tipo?.[al],pts:r.pontos?.[al],max:r.max,ronda:r.nome})}));
+  Object.values(S.meses).forEach(md=>scan(md.audicao?.rondas,md.id,''));Object.values(S.aulas).forEach(a=>{if(a.audicao?.ativa)scan(a.audicao.rondas,audMes(a),a.id)});
+  return out.sort((a,b)=>(a.d||a.m)<(b.d||b.m)?1:-1)}
+const musAulas=id=>Object.values(S.aulas).filter(a=>(a.musicas||[]).includes(id)).map(a=>a.id).sort().reverse();
+const TRK=[['','Ainda não'],['aprender','A aprender'],['aprendido','Aprendido']];
+const trk=(mu,k)=>{if(mu[k]!==undefined)return mu[k]||'';if(k==='canto'){if(mu.estado==='aprender')return 'aprender';if(mu.estado==='aprendida')return 'aprendido'}return ''};
+const instIco=i=>/guitar|viola|baixo|ukulele/i.test(i||'')?'🎸':/piano|teclado|órg/i.test(i||'')?'🎹':/violino|violoncelo/i.test(i||'')?'🎻':/bateria|percuss/i.test(i||'')?'🥁':'🎵';
+const canAl=(mu,id)=>{const x=mu.cantoAl?.[id];if(x)return {v:x.estado||'',ini:x.inicio,fim:x.fim,antes:x.antes};const v=trk(mu,'canto');return {v,ini:v?(mu.cantoInicio||mu.inicio):'',fim:mu.cantoFim||mu.aprendida}};
+const progAl=(mu,id,k)=>k==='canto'?canAl(mu,id):tocAl(mu,id);
+const mk=v=>v==='aprendido'?'✓':v==='aprender'?'…':'–';
+const tocAl=(mu,id)=>{const x=mu.tocarAl?.[id];if(x)return {v:x.estado||'',ini:x.inicio,fim:x.fim,antes:x.antes};return {v:mu.tocar||'',ini:mu.tocarInicio,fim:mu.tocarFim}};
+const primNome=id=>{const n=(S.alunos[id]?.nome||'').split(' ');const dup=alunosAtivos().filter(a=>a.nome.split(' ')[0]===n[0]).length>1;return dup?n[n.length-1]:n[0]};
+const tocPills=mu=>alunosAtivos().map(a=>{const {v}=tocAl(mu,a.id),ic=instIco(a.instrumento);return v==='aprendido'?`<span class="pill navy">${ic} ${esc(primNome(a.id))} ✓</span>`:v==='aprender'?`<span class="pill sky">${ic} ${esc(primNome(a.id))} · a aprender</span>`:`<span class="pill" style="border-style:dashed">${ic} ${esc(primNome(a.id))} · ainda não</span>`}).join('');
+const trkPill=(mu,k)=>{const v=trk(mu,k),ic=k==='canto'?'🎤 Cantar':'🎸 Tocar';return v==='aprendido'?`<span class="pill navy">${ic} ✓</span>`:v==='aprender'?`<span class="pill sky">${ic} · a aprender</span>`:`<span class="pill" style="border-style:dashed">${ic} · ainda não</span>`};
+const sugTxt=mu=>!mu.sugerida||mu.sugerida==='prof'?'':S.alunos[mu.sugerida]?'Sugerida por '+S.alunos[mu.sugerida].nome:'Sugerida por '+mu.sugerida;
+const MFIL=[['','Todas'],['aprender','A aprender'],['canta','Já cantam'],['ambos','Todas já tocam']];
+const musFilt=(mu,f)=>{const als=alunosAtivos(),tv=als.map(a=>tocAl(mu,a.id).v);return f==='aprender'?(trk(mu,'canto')==='aprender'||tv.includes('aprender')):f==='canta'?trk(mu,'canto')==='aprendido':f==='ambos'?trk(mu,'canto')==='aprendido'&&als.length>0&&tv.every(v=>v==='aprendido'):f.startsWith('al:')?tocAl(mu,f.slice(3)).v==='aprendido':true};
+const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+function msgLinhas(mu){return [mu.youtube?'   ▶ Ouvir: '+mu.youtube:'',mu.link?'   📄 Letra e acordes: '+mu.link:''].filter(Boolean)}
+function msgAluna(id){const a=S.alunos[id],lst=musLista(),canto=lst.filter(mu=>canAl(mu,id).v==='aprender'),toc=lst.filter(mu=>tocAl(mu,id).v==='aprender');
+  const L=['Olá '+a.nome.split(' ')[0]+'! 🎵 Músicas para ensaiar esta semana:',''];
+  if(canto.length){L.push('🎤 A cantar:');canto.forEach(mu=>{L.push('• '+mu.nome+(mu.tom?' (tom: '+mu.tom+')':''));L.push(...msgLinhas(mu))});L.push('')}
+  if(toc.length){L.push(instIco(a.instrumento)+' '+(a.instrumento||'A tocar')+':');toc.forEach(mu=>{L.push('• '+mu.nome+(mu.tom?' (tom: '+mu.tom+')':''));L.push(...msgLinhas(mu))});L.push('')}
+  if(!canto.length&&!toc.length)L.push('Esta semana não há músicas novas: revê as que já sabes. 🙂','');
+  L.push('Bom ensaio! 💪');return L.join('\n')}
+function msgGrupo(){const L=['🎵 Músicas para ensaiar esta semana:',''];emAprend().forEach(({mu})=>{const quem=alunosAtivos().map(a=>{const c=canAl(mu,a.id).v==='aprender',t=tocAl(mu,a.id).v==='aprender';return c||t?primNome(a.id)+' ('+[c?'cantar':'',t?(a.instrumento||'tocar').toLowerCase():''].filter(Boolean).join(' e ')+')':''}).filter(Boolean);
+  L.push('• '+mu.nome+(mu.tom?' (tom: '+mu.tom+')':''));if(quem.length)L.push('   Quem ensaia: '+quem.join(', '));L.push(...msgLinhas(mu));L.push('')});L.push('Bom ensaio! 💪');return L.join('\n')}
+let msgTxt='';
+function abrirMsg(titulo,txt){msgTxt=txt;modal(titulo,`<span class="small muted">Para enviar por WhatsApp ou SMS aos pais — não precisam de conta nenhuma. Os links abrem no telemóvel.</span>
+  <textarea id="msgbox" rows="14" readonly style="font-size:13px">${esc(txt)}</textarea>
+  <div class="actions"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir no WhatsApp ↗</a><button class="btn pri" data-act="copiamsg">Copiar mensagem</button></div>`)}
+function vEnsaio(id){const a=S.alunos[id];if(!a)return '';const lst=musLista(),ic=instIco(a.instrumento);
+  const canto=lst.filter(mu=>canAl(mu,id).v==='aprender'),toc=lst.filter(mu=>tocAl(mu,id).v==='aprender'),ja=lst.filter(mu=>canAl(mu,id).v==='aprendido'&&tocAl(mu,id).v==='aprendido');
+  const item=mu=>`<li><span class="mthumb xs">${mu.fotos?.[0]?`<img src="${fotoUrl(mu.fotos[0])}" alt="">`:'<span>♪</span>'}</span><div style="min-width:0;flex:1"><a href="#" data-act="mus" data-id="${mu.id}" style="color:inherit;font-weight:700">${esc(mu.nome)}</a>${mu.tom?`<div class="small muted">Tom: ${esc(mu.tom)}</div>`:''}</div>
+    <span class="row" style="gap:6px">${mu.link?`<a class="btn sm" href="${esc(mu.link)}" target="_blank" rel="noopener">📄 Letra</a>`:''}${mu.youtube?`<a class="btn sm" href="${esc(mu.youtube)}" target="_blank" rel="noopener">▶ Ouvir</a>`:''}${mu.fotos?.length?`<button class="btn sm" data-act="mus" data-id="${mu.id}">🖼 Fotos</button>`:''}</span></li>`;
+  const bloco=(t,arr,vazio)=>`<div class="grid" style="gap:6px"><b>${t} <span class="muted" style="font-weight:600">(${arr.length})</span></b>${arr.length?`<ul class="mlist">${arr.map(item).join('')}</ul>`:`<span class="small muted">${vazio}</span>`}</div>`;
+  return `<section class="block"><div class="bh"><h2>O que ${esc(a.nome)} tem para ensaiar</h2><button class="btn sm pri" data-act="msgal" data-id="${id}">📲 Enviar a ${esc(a.nome.split(' ')[0])}</button></div>
+  <div class="bb grid" style="gap:18px">${bloco('🎤 A aprender a cantar',canto,'Nenhuma neste momento.')}${bloco(ic+' A aprender a tocar'+(a.instrumento?' ('+esc(a.instrumento.toLowerCase())+')':''),toc,'Nenhuma neste momento.')}
+  <details><summary class="small" style="cursor:pointer;font-weight:700">✓ Já sabe cantar e tocar (${ja.length})</summary><ul class="mlist" style="margin-top:8px">${ja.map(item).join('')}</ul></details></div></section>`}
+const emAprend=()=>musLista().map(mu=>{const q=alunosAtivos().reduce((n,a)=>n+(canAl(mu,a.id).v==='aprender')+(tocAl(mu,a.id).v==='aprender'),0);return {mu,q}}).filter(x=>x.q).sort((a,b)=>b.q-a.q||a.mu.nome.localeCompare(b.mu.nome,'pt'));
+function vAprend(){const als=alunosAtivos(),L=emAprend();
+  const cellP=(v)=>v==='aprendido'?'<span class="pill navy">✓</span>':v==='aprender'?'<span class="pill sky">a aprender</span>':'<span class="muted">–</span>';
+  return `<section class="block"><div class="bh"><h2>Em aprendizagem</h2><span class="row"><span class="small">${L.length} ${L.length===1?'música':'músicas'} para ensaiar</span>${L.length?'<button class="btn sm pri" data-act="msggrupo">📲 Mensagem para o grupo</button>':''}</span></div>
+  ${L.length?`<div class="scroll"><table style="table-layout:fixed;min-width:${300+als.length*230}px"><colgroup><col style="width:260px">${als.map(()=>'<col style="width:230px">').join('')}<col style="width:170px"></colgroup>
+  <thead><tr><th>Música</th>${als.map(a=>`<th>${esc(a.nome)}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${L.map(({mu})=>`<tr><td><a href="#" data-act="mus" data-id="${mu.id}" style="color:inherit;font-weight:700">${esc(mu.nome)}</a>${mu.tom?`<div class="small muted">Tom: ${esc(mu.tom)}</div>`:''}</td>
+   ${als.map(a=>`<td><div class="grid" style="gap:3px"><span class="small">🎤 ${cellP(canAl(mu,a.id).v)}</span><span class="small">${instIco(a.instrumento)} ${cellP(tocAl(mu,a.id).v)}</span></div></td>`).join('')}
+   <td><span class="row" style="gap:6px">${mu.link?`<a class="btn sm" href="${esc(mu.link)}" target="_blank" rel="noopener">📄</a>`:''}${mu.youtube?`<a class="btn sm" href="${esc(mu.youtube)}" target="_blank" rel="noopener">▶</a>`:''}</span></td></tr>`).join('')}
+  </tbody></table></div>`:'<div class="empty"><b>Nada em aprendizagem</b>Quando marcares uma música como "a aprender" para alguma aluna, aparece aqui.</div>'}
+  <div class="bb small explain">As músicas que alguma aluna ainda está a aprender (a cantar ou a tocar), primeiro as que têm mais alunas a aprender. Nas aulas, aparecem como sugestão para ensaiar.</div></section>`}
+function vMusicas(){const als=alunosAtivos(),v=S.musVer==='aprend'||(S.musVer&&S.alunos[S.musVer])?S.musVer:'';
+  const bar=`<div class="row" style="margin-bottom:14px"><a class="btn sm pri" href="./" target="_blank" rel="noopener">📱 App das alunas ↗</a><span class="small" style="font-weight:700">Ver:</span><span class="seg"><button data-act="musver" data-k="" aria-pressed="${!v}">Todas as músicas</button><button data-act="musver" data-k="aprend" aria-pressed="${v==='aprend'}">🎯 Em aprendizagem (${emAprend().length})</button>${als.map(a=>`<button data-act="musver" data-k="${a.id}" aria-pressed="${v===a.id}">🎧 ${esc(primNome(a.id))}</button>`).join('')}</span></div>`;
+  const ban=registoMus()?`<div class="lockbar block" style="margin-bottom:14px;padding:12px 14px"><span>📝 <b>A registar o repertório.</b> O que marcares agora como aprendido fica como "já sabia" e <b>não conta</b> para as pontuações.</span><span id="cf-reg"><button class="btn sm pri" data-act="ask" data-do="fimregisto" data-id="reg">Terminei o registo</button></span></div>`:'';
+  return ban+bar+(v==='aprend'?vAprend():v?vEnsaio(v):vMusicasLista())}
+function vMusicasLista(){const lst=musLista(),vis=lst;
+  const als=alunosAtivos();
+  return `<section class="block"><div class="bh"><h2>Músicas do grupo <span class="muted small" style="font-weight:600">(${lst.length})</span></h2><button class="btn sm pri" data-act="novamus">+ Música</button></div>
+  ${vis.length?`<div class="bb mgrid">${vis.map(mu=>{const f0=mu.fotos?.[0],n=musAulas(mu.id).length,na=musAudicoes(mu).length;return `<button class="mcard" data-act="mus" data-id="${mu.id}">
+    <div class="mthumb">${f0?`<img src="${fotoUrl(f0)}" alt="">`:'<span>♪</span>'}</div>
+    <div class="mbody"><b>${esc(mu.nome)}</b>${mu.artista?`<span class="small muted">${esc(mu.artista)}</span>`:''}
+    <span class="row" style="gap:4px">${alunosAtivos().map(a=>{const c=canAl(mu,a.id).v,t=tocAl(mu,a.id).v,cls=c==='aprendido'&&t==='aprendido'?'navy':c||t?'sky':'';return `<span class="pill ${cls}" ${cls?'':'style="border-style:dashed"'}>${esc(primNome(a.id))} 🎤${mk(c)} ${instIco(a.instrumento)}${mk(t)}</span>`}).join('')}</span>
+    <span class="small muted">${[mu.link?'📄 Letra':'',mu.youtube?'▶ YouTube':'',sugTxt(mu),n?n+(n===1?' aula':' aulas'):'',na?na+' em audição':''].filter(Boolean).join(' · ')}</span></div></button>`}).join('')}</div>`
+  :`<div class="empty"><b>${lst.length?'Nenhuma música neste filtro':'Ainda não há músicas'}</b>Junta as músicas com a letra e acordes, o vídeo para ouvirem e fotos.</div>`}
+  <div class="bb small explain">Primeiro aprende-se a <b>cantar</b>, depois a <b>tocar</b>. Em cada música marcas, para cada aluna, em que ponto está. <b>✓</b> aprendido · <b>…</b> a aprender · <b>–</b> ainda não.</div></section>`}
+let detMus=null;
+function detalheMus(id){const mu=S.musicas[id];if(!mu){detMus=null;return}detMus=id;const aud=musAudicoes(mu),au=musAulas(id);
+  const track=(k,t)=>{const v=trk(mu,k),ini=mu[k+'Inicio']||(k==='canto'&&v?mu.inicio:''),fim=mu[k+'Fim'];return `<div class="grid" style="gap:6px"><b>${t}</b><div class="row"><span class="seg">${TRK.map(([x,l])=>`<button data-act="mustrk" data-id="${id}" data-t="${k}" data-k="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</span>
+    <span class="small muted">${[ini?'Começou a '+fmtD(ini):'',fim?'Aprendido a '+fmtD(fim):''].filter(Boolean).join(' · ')}</span></div></div>`};
+  modal(mu.nome,`<div class="grid" style="gap:6px">${mu.artista?`<div><b>${esc(mu.artista)}</b></div>`:''}
+    <div class="small muted">${[sugTxt(mu),mu.tom?'Tom: '+esc(mu.tom):'',mu.nivel?'Nível: '+esc(mu.nivel):''].filter(Boolean).join(' · ')}</div>
+    <div class="row">${mu.link?`<a class="btn sm" href="${esc(mu.link)}" target="_blank" rel="noopener">📄 Letra e acordes ↗</a>`:''}${mu.youtube?`<a class="btn sm" href="${esc(mu.youtube)}" target="_blank" rel="noopener">▶ Ouvir no YouTube ↗</a>`:''}</div>
+    ${mu.notas?`<div>${esc(mu.notas)}</div>`:''}</div>
+   <div class="grid" style="gap:10px"><b>Em que ponto está cada uma</b>${alunosAtivos().map(a=>{const row=(k,lab)=>{const {v,ini,fim}=progAl(mu,a.id,k);return `<div class="prow"><span class="small" style="font-weight:700;min-width:92px">${lab}</span><span class="seg">${TRK.map(([x,l])=>`<button data-act="muprog" data-id="${id}" data-al="${a.id}" data-t="${k}" data-k="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</span><span class="small muted">${[ini?'desde '+fmtD(ini):'',fim?'aprendido a '+fmtD(fim):''].filter(Boolean).join(' · ')}</span></div>`};
+     return `<div class="pbox"><b>${esc(a.nome)}</b>${row('canto','🎤 Cantar')}${row('tocar',instIco(a.instrumento)+' '+esc(a.instrumento||'Tocar'))}</div>`}).join('')}</div>
+   <div class="grid" style="gap:8px"><div class="row sp"><b>Fotos</b>${assets?`<label for="fotoin" class="btn sm pri" data-act="foto" data-id="mu:${id}" role="button" tabindex="0">📷 Adicionar foto</label>`:''}</div>
+    ${mu.fotos?.length?`<div class="mfotos">${mu.fotos.map(f=>`<div class="mfoto"><a href="${fotoUrl(f)}" target="_blank" rel="noopener"><img src="${fotoUrl(f)}" alt="Foto de ${esc(mu.nome)}"></a><div class="row" style="gap:4px"><button class="btn sm" data-act="murod" data-id="${id}" data-f="${f}">↻</button><button class="btn sm" data-act="mudelf" data-id="${id}" data-f="${f}">Remover</button></div></div>`).join('')}</div>`:'<span class="small muted">Sem fotos. Junta a letra, a partitura ou a capa.</span>'}</div>
+   ${au.length?`<div class="grid" style="gap:4px"><b>Trabalhada nas aulas</b><span class="small">${au.map(d=>cap(dLabel(d))).join(' · ')}</span></div>`:''}
+   ${aud.length?`<div class="grid" style="gap:4px"><b>Apresentada nas audições</b><table><tbody>${aud.map(x=>`<tr><td>${x.d?cap(dLabel(x.d)):cap(mLabel(x.m))}</td><td>${esc(S.alunos[x.al]?.nome||'')}</td><td>${tipoTxt(x.tipo)}</td><td class="num">${x.pts!=null?x.pts+(x.max?' de '+x.max:'')+' pts':'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
+   <div class="actions"><span id="cf-${id}">${delBtn('delmus',id,'Apagar música')}</span><button class="btn" data-act="editmus" data-id="${id}">Editar</button></div>`)}
+function formMusica(id,aulaId){const mu=id?S.musicas[id]:{},als=alunosAtivos();
+  const sg=mu.sugerida&&mu.sugerida!=='prof'?mu.sugerida:'',sgOther=sg&&!S.alunos[sg];
+  const lk=v=>{v=(v||'').trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v};
+  modal(id?'Editar música':'Nova música',`<label class="f">Nome<input type="text" name="nome" required value="${esc(mu.nome||'')}"></label>
+   <label class="f">Link da letra e acordes<span class="h">Opcional</span><input type="text" name="link" value="${esc(mu.link||'')}" placeholder="https://…"></label>
+   <label class="f">Link do YouTube para ouvir<span class="h">Opcional</span><input type="text" name="youtube" value="${esc(mu.youtube||'')}" placeholder="https://youtube.com/…"></label>
+   ${assets?`<div class="f">Fotos<span class="h">Opcional: letra, partitura ou capa, quando não há link. Podes escolher várias.</span>
+    ${mu.fotos?.length?`<div class="row" style="gap:6px">${mu.fotos.map(f=>`<img src="${fotoUrl(f)}" alt="" class="fprev">`).join('')}</div>`:''}
+    <label class="btn" for="mufotos" style="justify-self:start">📷 ${mu.fotos?.length?'Juntar mais fotos':'Escolher fotos'}</label><input type="file" id="mufotos" accept="image/*" multiple class="vh">
+    <div class="row" id="mufprev" style="gap:6px"></div></div>`:''}
+   <label class="f">Sugerida por uma aluna?<span class="h">Deixa em branco se foste tu a trazer</span><select name="sugerida" data-other="sugerida_o"><option value="">—</option>${als.map(a=>`<option value="${a.id}" ${sg===a.id?'selected':''}>${esc(a.nome)}</option>`).join('')}<option value="__o" ${sgOther?'selected':''}>Outra pessoa…</option></select><input type="text" name="sugerida_o" value="${sgOther?esc(sg):''}" placeholder="Quem sugeriu" hidden></label>
+   <label class="f">Artista / autor<span class="h">Opcional</span><input type="text" name="artista" value="${esc(mu.artista||'')}"></label>
+   <div class="row" style="flex-wrap:nowrap;align-items:end"><label class="f" style="flex:1">Tom<span class="h">Opcional</span><input type="text" name="tom" value="${esc(mu.tom||'')}" placeholder="Ex.: Sol maior"></label>
+   <label class="f" style="flex:1">Nível<span class="h">Opcional</span><select name="nivel">${['','Fácil','Médio','Difícil'].map(n=>`<option ${(mu.nivel||'')===n?'selected':''} value="${n}">${n||'—'}</option>`).join('')}</select></label></div>
+   <label class="f">Notas<span class="h">Opcional: capo, partes difíceis…</span><textarea name="notas" rows="2">${esc(mu.notas||'')}</textarea></label>`,fd=>{
+    const nome=(fd.get('nome')||'').trim();if(!nome)return false;const nid=id||uid('mu');
+    const base=S.musicas[nid]||{fotos:[],criado:todayISO(),canto:'',tocar:''};
+    S.musicas[nid]={...base,id:nid,nome,sugerida:pickOther(fd,'sugerida')||'',link:lk(fd.get('link')),youtube:lk(fd.get('youtube')),artista:(fd.get('artista')||'').trim(),tom:(fd.get('tom')||'').trim(),nivel:fd.get('nivel')||'',notas:(fd.get('notas')||'').trim()};
+    if(base.canto===undefined)S.musicas[nid].canto=trk(base,'canto');if(base.tocar===undefined)S.musicas[nid].tocar='';
+    save('musicas',nid);
+    if(aulaId&&S.aulas[aulaId]){const a=S.aulas[aulaId];a.musicas=[...new Set([...(a.musicas||[]),nid])];save('aulas',aulaId)}
+    const files=[...($('#mufotos')?.files||[])];
+    if(files.length)setTimeout(async()=>{detalheMus(nid);for(const [i,f] of files.entries()){status(`A enviar foto ${i+1} de ${files.length}…`,true);let b;try{b=await prepFoto(f)}catch(e){status('Não consegui abrir '+f.name+'. Experimenta JPG ou PNG.');continue}if(b)await guardarFotoMus(nid,b)}},0);
+    else if(!id&&!aulaId)setTimeout(()=>detalheMus(nid),0)});
+  const fi=$('#mufotos');if(fi)fi.onchange=()=>{const box=$('#mufprev');box.innerHTML='';[...fi.files].forEach(f=>{const i=document.createElement('img');i.className='fprev';i.alt='';i.src=URL.createObjectURL(f);box.appendChild(i)});
+    if(fi.files.length){const s=document.createElement('span');s.className='small muted';s.textContent=fi.files.length+(fi.files.length===1?' foto escolhida':' fotos escolhidas');box.appendChild(s)}}}
+function musAulaBloco(a,L){const sel=(a.musicas||[]).filter(i=>S.musicas[i]),rest=musLista().filter(mu=>!sel.includes(mu.id));
+  return `<div class="bb grid" style="gap:8px"><span class="small" style="font-weight:600">Músicas trabalhadas nesta aula</span>
+   ${sel.length?`<ul class="mlist">${sel.map(i=>{const mu=S.musicas[i];return `<li><span class="mthumb xs">${mu.fotos?.[0]?`<img src="${fotoUrl(mu.fotos[0])}" alt="">`:'<span>♪</span>'}</span><a href="#" data-act="mus" data-id="${i}" style="color:inherit;font-weight:700">${esc(mu.nome)}</a>${mu.artista?`<span class="small muted">${esc(mu.artista)}</span>`:''}${L?'':`<button class="btn sm ghost" data-act="aulamus" data-id="${a.id}" data-m="${i}" aria-label="Tirar ${esc(mu.nome)} desta aula">✕</button>`}</li>`}).join('')}</ul>`:''}
+   ${(()=>{const sug=emAprend().filter(x=>!sel.includes(x.mu.id));return sug.length&&!L?`<div class="row small" style="gap:6px"><span class="muted">🎯 Em aprendizagem:</span>${sug.map(({mu})=>`<button class="chip" data-act="aulamus" data-id="${a.id}" data-m="${mu.id}" aria-pressed="false" style="text-decoration:none">+ ${esc(mu.nome)}</button>`).join('')}</div>`:''})()}
+   <div class="row">${rest.length?`<select id="addmus-${a.id}" data-act="addmus" data-id="${a.id}" style="width:auto;min-width:220px"><option value="">+ Juntar música registada…</option>${rest.map(mu=>`<option value="${mu.id}">${esc(mu.nome)}${mu.artista?' · '+esc(mu.artista):''}</option>`).join('')}</select>`:(musLista().length?'':'<span class="small muted">Ainda não há músicas registadas.</span>')}
+   <button class="btn sm" data-act="novamusaula" data-id="${a.id}">+ Nova música</button></div></div>`}
+
+/* ---------- cópia de segurança ---------- */
+const COLS=['alunos','criterios','aulas','meses','config','musicas'];
+function blobToData(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}
+function allFotoIds(){return [...new Set([...Object.values(S.alunos).map(a=>a.foto),...Object.values(S.musicas).flatMap(m=>m.fotos||[]),...Object.values(S.meses).map(m=>m.alunoDoMes?.foto)].filter(Boolean))]}
+async function exportJson(){if(!downloads){status('Descarregar não está disponível aqui.');return}
+  const data={};COLS.forEach(c=>{data[c]={};Object.values(S[c]).forEach(d=>{const x={...d};delete x.id;data[c][d.id]=x})});
+  const ids=allFotoIds(),fotos={};let i=0;
+  for(const id of ids){i++;status(`A juntar fotos ${i} de ${ids.length}…`,true);try{const u=fotoUrl(id);if(!u)continue;const r=await fetch(u);if(r.ok)fotos[id]=await blobToData(await r.blob())}catch(e){}}
+  const out={app:'aluno-do-mes',versao:1,criado:new Date().toISOString(),dados:data,fotos};
+  const nf=ids.length-Object.keys(fotos).length;
+  try{await downloads.save({filename:'Aluno do Mes - copia '+todayISO()+'.json',data:JSON.stringify(out)});status('Cópia descarregada'+(nf?` (${nf} foto(s) não copiada(s))`:''))}catch(e){if(e.code!=='declined')status('Não foi possível descarregar: '+(e.message||e.code))}}
+let restoreData=null;
+async function readRestore(file){try{const j=JSON.parse(await file.text());if(j.app!=='aluno-do-mes'||!j.dados)throw 0;restoreData=j;
+  const n=c=>Object.keys(j.dados[c]||{}).length;
+  modal('Restaurar cópia',`<div>Cópia de ${esc(new Date(j.criado).toLocaleString('pt-PT'))}:</div>
+   <ul class="small" style="margin:0">${[['alunos','alunos'],['aulas','dias de aula'],['musicas','músicas'],['criterios','aspetos'],['meses','meses']].map(([c,t])=>`<li>${n(c)} ${t}</li>`).join('')}<li>${Object.keys(j.fotos||{}).length} fotos</li></ul>
+   <div class="small muted">Os registos com o mesmo nome aqui são substituídos pelos da cópia. O resto fica como está.</div>
+   <div class="actions"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="dorestore">Restaurar</button></div>`)}
+  catch(e){status('Este ficheiro não é uma cópia do Aluno do Mês.')}}
+async function doRestore(){const j=restoreData;if(!j)return;closeModal();const map={},fids=Object.keys(j.fotos||{});let i=0;
+  if(assets)for(const id of fids){i++;status(`A enviar fotos ${i} de ${fids.length}…`,true);try{const b=await (await fetch(j.fotos[id])).blob();const r=await assets.upload(b,{type:b.type||'image/jpeg'});map[id]=r.id}catch(e){}}
+  const fx=id=>map[id]||id;let n=0,tot=COLS.reduce((x,c)=>x+Object.keys(j.dados[c]||{}).length,0);
+  for(const c of COLS)for(const [id,d] of Object.entries(j.dados[c]||{})){n++;status(`A restaurar ${n} de ${tot}…`,true);const x={...d};
+    if(c==='alunos'&&x.foto)x.foto=fx(x.foto);if(c==='musicas'&&x.fotos)x.fotos=x.fotos.map(fx);if(c==='meses'&&x.alunoDoMes?.foto)x.alunoDoMes={...x.alunoDoMes,foto:fx(x.alunoDoMes.foto)};
+    x._ts=Date.now();try{await db.collection(c).doc(id).set(x);S[c][id]={...x,id}}catch(e){}}
+  restoreData=null;render();status('Cópia restaurada')}
+function vBackup(){return `<section class="block"><div class="bh"><h2>Cópia de segurança</h2></div><div class="bb grid" style="gap:10px">
+  <span class="small">Descarrega um ficheiro com tudo: alunos, aulas, avaliações, audições, músicas, aspetos e fotos. Serve para guardar em segurança e para passar este dashboard para outra conta.</span>
+  <div class="row"><button class="btn pri" data-gx="gcopia">Guardar cópia na Drive</button>${downloads?'<button class="btn" data-act="bkexp">Descarregar cópia completa</button>':''}<label class="btn" for="bkin">Restaurar a partir de uma cópia</label><input type="file" id="bkin" data-act="bkin" accept=".json,application/json" class="vh"></div></div></section>`}
+
+/* ---------- escolha de nível ---------- */
+let pickCtx=null;
+function openPick(btn){pickCtx={...btn.dataset};const p=$('#pick');
+  p.innerHTML=LV.map(l=>`<button data-act="setv" data-v="${l.v}"><span>${l.e}</span>${l.t}</button>`).join('')+`<button data-act="setv" data-v=""><span>▢</span>Limpar</button>`;
+  p.hidden=false;const r=btn.getBoundingClientRect(),w=p.offsetWidth;
+  p.style.left=Math.max(8,Math.min(window.scrollX+r.left+r.width/2-w/2,window.scrollX+document.documentElement.clientWidth-w-8))+'px';
+  p.style.top=(window.scrollY+r.bottom+6)+'px';p.querySelector('button').focus()}
+function closePick(){$('#pick').hidden=true;pickCtx=null;if(dirty)requestRender()}
+function setVal(v){const {kind,doc,al,c}=pickCtx;const d=kind==='aula'?S.aulas[doc]:getMes(doc);
+  if(kind==='aula'&&fechada(d)&&typeof d.avaliacoes?.[al]?.[c]==='number'){closePick();return}
+  d.avaliacoes=d.avaliacoes||{};const o=d.avaliacoes[al]=d.avaliacoes[al]||{};
+  if(v==='')delete o[c];else o[c]=Number(v);if(!Object.keys(o).length)delete d.avaliacoes[al];
+  save(kind==='aula'?'aulas':'meses',doc);closePick();render()}
+
+/* ---------- modais ---------- */
+function modal(title,body,onSubmit){modalOpen=true;
+  $('#modal').innerHTML=`<div class="overlay" data-act="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="bh"><h3>${esc(title)}</h3><button class="btn round" data-act="mclose" aria-label="Fechar">×</button></div>${onSubmit?`<form id="mform">${body}<div class="actions"><button type="button" class="btn" data-act="mclose">Cancelar</button><button class="btn pri">Guardar</button></div></form>`:`<div class="body">${body}</div>`}</div></div>`;
+  const f=$('#mform');if(f){f.onsubmit=e=>{e.preventDefault();const ok=onSubmit(new FormData(f));if(ok!==false)closeModal()};
+    f.querySelectorAll('select[data-other]').forEach(s=>{const t=f.querySelector(`[name="${s.dataset.other}"]`);const up=()=>{t.hidden=s.value!=='__o'};s.onchange=up;up()});
+    setTimeout(()=>f.querySelector('input,select,textarea')?.focus(),0)}}
+function closeModal(){$('#modal').innerHTML='';modalOpen=false;detId=null;detMus=null;render()}
+function otherSel(name,opts,val,label){const has=!val||opts.includes(val);
+  return `<label class="f">${label}<select name="${name}" data-other="${name}_o"><option value="">—</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}<option value="__o" ${!has?'selected':''}>Outro…</option></select><input type="text" name="${name}_o" value="${has?'':esc(val)}" placeholder="Escreve…" hidden></label>`}
+const pickOther=(fd,n)=>fd.get(n)==='__o'?(fd.get(n+'_o')||'').trim():(fd.get(n)||'');
+function instrList(){return [...new Set([...INSTR,...Object.values(S.alunos).map(a=>a.instrumento).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'))}
+
+function formAluno(id){const a=id?S.alunos[id]:{};
+  modal(id?'Editar aluno':'Novo aluno',`<label class="f">Nome<input type="text" name="nome" required value="${esc(a.nome||'')}"></label><label class="f">Tratamento<select name="trat"><option value="o" ${a.trat!=='a'?'selected':''}>Aluno</option><option value="a" ${a.trat==='a'?'selected':''}>Aluna</option></select></label>${otherSel('instrumento',instrList(),a.instrumento,'Instrumento')}<label class="f">Nota<span class="h">Opcional</span><input type="text" name="nota" value="${esc(a.nota||'')}"></label>`,fd=>{
+    const nome=(fd.get('nome')||'').trim();if(!nome)return false;const nid=id||uid('al');
+    S.alunos[nid]={...(S.alunos[nid]||{ativo:true,criado:todayISO()}),id:nid,nome,trat:fd.get('trat'),instrumento:pickOther(fd,'instrumento'),nota:(fd.get('nota')||'').trim()};save('alunos',nid)})}
+function formVarios(){modal('Adicionar vários alunos',`<label class="f">Um nome por linha<span class="h">Podes pôr o instrumento depois de uma vírgula: "Maria Silva, Guitarra"</span><textarea name="lista" rows="8" required></textarea></label>`,fd=>{
+  (fd.get('lista')||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const [n,i]=l.split(',').map(x=>x.trim());const nid=uid('al');S.alunos[nid]={id:nid,nome:n,instrumento:i||'',nota:'',ativo:true,criado:todayISO()};save('alunos',nid)})})}
+function formCrit(id){const c=id?S.criterios[id]:{peso:1,quando:'aula'},isP=c.tipo==='presenca';
+  modal(id?'Editar aspeto':'Novo aspeto',`<label class="f">Nome<input type="text" name="nome" required value="${esc(c.nome||'')}"></label>
+   <label class="f">Nome curto<span class="h">Aparece no topo das colunas</span><input type="text" name="curto" maxlength="14" value="${esc(c.curto||'')}"></label>
+   <label class="f">Descrição<span class="h">Opcional</span><input type="text" name="descricao" value="${esc(c.descricao||'')}"></label>
+${isP?'<span class="muted small">Calculado das presenças em cada aula.</span>':''}
+   <label class="f">Nome do destaque<span class="h">Usado quando alguém se destaca neste aspeto</span><input type="text" name="destaque" value="${esc(c.destaque||'')}" placeholder="Ex.: Capas organizadas"></label>
+   <label class="f">Peso<span class="h">Quanto conta dentro da parte semanal</span><select name="peso">${[1,2,3,4,5].map(n=>`<option ${Number(c.peso||1)===n?'selected':''}>${n}</option>`).join('')}</select></label>`,fd=>{
+    const nome=(fd.get('nome')||'').trim();if(!nome)return false;const nid=id||uid('cr');
+    const ord=id?c.ordem:Math.max(0,...Object.values(S.criterios).map(x=>x.ordem||0))+1;
+    S.criterios[nid]={...(S.criterios[nid]||{ativo:true}),id:nid,nome,curto:(fd.get('curto')||'').trim(),descricao:(fd.get('descricao')||'').trim(),destaque:(fd.get('destaque')||'').trim(),quando:'aula',peso:Number(fd.get('peso')),ordem:ord};save('criterios',nid)})}
+function formDia(sem){const t=todayISO(),def=t.startsWith(S.mes)?t:S.mes+'-01';
+  modal(sem?'Semana sem aula':'Registar aula',`<label class="f">Dia<input type="date" name="data" required value="${def}"></label>${sem?otherSel('motivo',MOTIVOS.slice(0,-1),'Férias','Motivo'):'<label class="row" style="font-weight:600"><input type="checkbox" name="aud" style="width:auto"> 🎤 Esta aula é a audição do mês</label><span class="muted small">Todos os alunos ativos ficam marcados como presentes. Muda quem faltou.</span>'}`,fd=>{
+    const d=fd.get('data');if(!d)return false;
+    if(S.aulas[d]){S.mes=d.slice(0,7);S.aulaSel=d;S.tab='aulas';return}
+    const doc={id:d,tipo:sem?'sem':'aula'};
+    if(sem)doc.motivo=pickOther(fd,'motivo')||'Sem aula';
+    else{doc.notas='';doc.presencas={};doc.avaliacoes={};alunosAtivos().forEach(a=>doc.presencas[a.id]=true);if(fd.get('aud'))doc.audicao={ativa:true,rondas:[{id:uid('r'),nome:'Ronda 1',avaliador:'',max:null,pontos:{}}]}}
+    S.aulas[d]=doc;save('aulas',d);S.mes=d.slice(0,7);S.aulaSel=d;S.tab='aulas'})}
+let detId=null;
+function detalheAluno(id){const a=S.alunos[id];if(!a)return;detId=id;
+  const ms=[...new Set([...Object.keys(S.aulas).map(k=>k.slice(0,7)),...Object.keys(S.meses)])].sort().reverse();
+  const rows=ms.map(m=>{const r=calcMes(m).rows.find(x=>x.id===id);return r&&(r.reg||r.total!=null)?{m,r,w:vencedores(m).ids.includes(id)}:null}).filter(Boolean);
+  const ms2=musLista().filter(mu=>mu.sugerida===id),toc=musLista().filter(mu=>tocAl(mu,id).v==='aprendido'),tocA=musLista().filter(mu=>tocAl(mu,id).v==='aprender');
+  modal(a.nome,`<div class="wbody">${avatar(id)}<div class="grid" style="gap:8px"><div class="muted">${esc(a.instrumento||'Sem instrumento')}${a.ativo===false?' · inativo':''}</div><div class="row">${fotoBtns(id)}</div></div></div>
+   ${toc.length||tocA.length?`<div class="grid" style="gap:6px"><b>${instIco(a.instrumento)} A tocar</b><div class="chips">${toc.map(mu=>`<button class="chip" aria-pressed="true" data-act="mus" data-id="${mu.id}">✓ ${esc(mu.nome)}</button>`).join('')}${tocA.map(mu=>`<button class="chip" aria-pressed="false" style="text-decoration:none" data-act="mus" data-id="${mu.id}">… ${esc(mu.nome)}</button>`).join('')}</div><span class="small muted">✓ já toca · … a aprender</span></div>`:''}
+   ${ms2.length?`<div class="grid" style="gap:6px"><b>Músicas que sugeriu</b><div class="chips">${ms2.map(mu=>`<button class="chip" aria-pressed="true" data-act="mus" data-id="${mu.id}">♪ ${esc(mu.nome)}</button>`).join('')}</div></div>`:''}
+   ${rows.length?`<div class="scroll"><table><thead><tr><th>Mês</th><th class="c">Lugar</th><th class="num">Audição</th><th class="num">Aulas</th><th class="num">Nota final</th></tr></thead><tbody>${rows.map(({m,r,w})=>`<tr class="${w?'win':''}"><td>${cap(mLabel(m))} ${w?'<span class="pill gold">⭐</span>':''}${S.meses[m]?.destaques?.[id]?` <span class="pill sky">${esc(S.meses[m].destaques[id].titulo)}</span>`:''}</td><td class="c">${r.pos?r.pos+'.º':'—'}</td><td class="num">${fmt(r.aud)}</td><td class="num">${fmt(r.sem)}</td><td class="num"><b>${fmt(r.total)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ainda sem registos.</div>'}`)}
+
+/* ---------- ações ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');
+  if(!$('#pick').hidden&&!e.target.closest('#pick')&&!(t&&t.dataset.act==='pick')){closePick();if(!t)return}
+  if(!t)return;const A=t.dataset.act,id=t.dataset.id;
+  if(A==='mbg'&&e.target!==t)return;
+  if(t.tagName==='A')e.preventDefault();
+  switch(A){
+  case 'tab':S.tab=t.dataset.k;try{localStorage.setItem('adm_tab',S.tab)}catch(x){}render();break;
+  case 'mprev':S.mes=mAdd(S.mes,-1);S.aulaSel=null;render();break;
+  case 'mnext':S.mes=mAdd(S.mes,1);S.aulaSel=null;render();break;
+  case 'today':S.mes=todayISO().slice(0,7);S.aulaSel=null;render();break;
+  case 'gomes':S.mes=t.dataset.k;S.tab='geral';render();break;
+  case 'excel':exportXlsx();break;
+  case 'selaula':S.aulaSel=id;render();break;
+  case 'novaaula':formDia(false);break;
+  case 'semaula':formDia(true);break;
+  case 'na':{const a=S.aulas[id],c=t.dataset.c,na=new Set(a.naoAplica||[]);na.has(c)?na.delete(c):na.add(c);a.naoAplica=[...na];save('aulas',id);render();break}
+  case 'pres':{const a=S.aulas[id],p=a.presencas=a.presencas||{};p[t.dataset.al]=p[t.dataset.al]===true?false:true;save('aulas',id);render();break}
+  case 'allpres':{const a=S.aulas[id];a.presencas=a.presencas||{};alunosDiaAula(a).filter(s=>s.ativo!==false).forEach(s=>a.presencas[s.id]=true);save('aulas',id);render();break}
+  case 'pick':openPick(t);break;
+  case 'setv':setVal(t.dataset.v);break;
+  case 'foto':fotoAlvo=id;break;
+  case 'rodar':rodarFoto(id);break;
+  case 'novamus':formMusica();break;
+  case 'unlock':modal('Corrigir aula fechada',`<form id="mform2" class="grid" style="padding:0;gap:12px"><label class="f">Porque precisas de corrigir?<span class="h">Fica registado na aula</span><textarea id="umot" rows="2" required></textarea></label><div class="actions"><button type="button" class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="dounlock" data-id="${id}" type="button">Abrir para corrigir</button></div></form>`);setTimeout(()=>$('#umot')?.focus(),0);break;
+  case 'dounlock':{const mot=($('#umot')?.value||'').trim();if(!mot){status('Escreve o motivo da correção.');break}const a=S.aulas[id];a.correcoes=[...(a.correcoes||[]),{data:todayISO(),motivo:mot}];save('aulas',id);S.unlock[id]=true;closeModal();break}
+  case 'relock':delete S.unlock[id];render();break;
+  case 'planreg':{if(!S.aulas[id]){S.aulas[id]=novaAulaDoc(id);save('aulas',id)}S.aulaSel=id;render();break}
+  case 'planmove':{const d=$('#plandia')?.value;if(!d){status('Escolhe o dia.');break}if(S.aulas[d]&&S.aulas[d].tipo==='sem'){status('Esse dia está marcado sem aula.');break}if(!S.aulas[d]){S.aulas[d]=novaAulaDoc(d);save('aulas',d)}S.mes=d.slice(0,7);S.aulaSel=d;render();break}
+  case 'plansem':{const mot=($('#planmot2')?.value||'').trim()||$('#planmot')?.value||'Sem aula';S.aulas[id]={id,tipo:'sem',motivo:mot};save('aulas',id);S.aulaSel=id;render();break}
+  case 'bkexp':exportJson();break;
+  case 'dorestore':doRestore();break;
+  case 'mus':detalheMus(id);break;
+  case 'editmus':formMusica(id);break;
+  case 'murod':rodarFotoMus(id,t.dataset.f);break;
+  case 'mudelf':{const mu=S.musicas[id],f=t.dataset.f;mu.fotos=(mu.fotos||[]).filter(x=>x!==f);save('musicas',id);detalheMus(id);assets?.delete(f).catch(()=>{});break}
+  case 'mustrk':{const mu=S.musicas[id],k=t.dataset.t,v=t.dataset.k;if(mu.canto===undefined)mu.canto=trk(mu,'canto');mu[k]=v;
+    if(v&&!mu[k+'Inicio'])mu[k+'Inicio']=todayISO();if(v==='aprendido')mu[k+'Fim']=mu[k+'Fim']||todayISO();else delete mu[k+'Fim'];if(!v){delete mu[k+'Inicio'];delete mu[k+'Fim']}save('musicas',id);detalheMus(id);break}
+  case 'musf':S.musFiltro=t.dataset.k;render();break;
+  case 'msgal':abrirMsg('Mensagem para '+S.alunos[id].nome,msgAluna(id));break;
+  case 'msggrupo':abrirMsg('Mensagem para o grupo',msgGrupo());break;
+  case 'copiamsg':{const box=$('#msgbox');navigator.clipboard?.writeText(msgTxt).then(()=>status('Mensagem copiada. Cola no WhatsApp.')).catch(()=>{box.focus();box.select();status('Seleciona tudo e copia (Ctrl+C / manter o dedo).')});if(!navigator.clipboard){box.focus();box.select()}break}
+  case 'musver':S.musVer=t.dataset.k;render();window.scrollTo(0,0);break;
+  case 'muprog':{const mu=S.musicas[id],al=t.dataset.al,k=t.dataset.t,v=t.dataset.k,cur=progAl(mu,al,k),f=k==='canto'?'cantoAl':'tocarAl';mu[f]={...(mu[f]||{})};const e={estado:v};
+    if(v){e.inicio=cur.ini||todayISO();if(v==='aprendido'){e.fim=cur.fim||todayISO();if(registoMus()||cur.antes)e.antes=true}}mu[f][al]=e;save('musicas',id);detalheMus(id);break}
+  case 'fimregisto':{S.config.geral={...(S.config.geral||{}),id:'geral',registoMus:false,musicasDesde:(()=>{const d=new Date(todayISO()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)})()};save('config','geral');render();status('A partir de amanhã, as músicas aprendidas contam para a nota.');break}
+  case 'delmus':{const mu=S.musicas[id];Object.values(S.aulas).forEach(a=>{if((a.musicas||[]).includes(id)){a.musicas=a.musicas.filter(x=>x!==id);save('aulas',a.id)}});(mu?.fotos||[]).forEach(f=>assets?.delete(f).catch(()=>{}));remove('musicas',id);closeModal();break}
+  case 'aulamus':{const a=S.aulas[id],m=t.dataset.m,st=new Set(a.musicas||[]);st.has(m)?st.delete(m):st.add(m);a.musicas=[...st];save('aulas',id);render();break}
+  case 'novamusaula':formMusica(null,id);break;
+  case 'cartazdl':cartazDl();break;
+  case 'fotodel':{const a=S.alunos[id],old=a?.foto;if(!old)break;delete a.foto;save('alunos',id);if(modalOpen&&detId===id)detalheAluno(id);else render();assets?.delete(old).catch(()=>{});break}
+  case 'cartaz':cartaz(id);break;
+  case 'cartazdq':cartaz(id,true);break;
+  case 'savedq':{const md=getMes(S.mes),res=calcMes(S.mes),out={};ids=vencedores(S.mes,res).ids;res.rows.filter(r=>!ids.includes(r.id)).forEach(r=>{const k=$('#dqk-'+r.id)?.value,t=($('#dqt-'+r.id)?.value||'').trim();if(k||t)out[r.id]={k:k||'',titulo:t||'Destaque'}});md.destaques=out;save('meses',S.mes);render();status('Destaques guardados');break}
+  case 'addronda':{const ref=t.dataset.ref,rs=rondasOf(ref),last=rs[rs.length-1];rs.push({id:uid('r'),nome:'Ronda '+(rs.length+1),avaliador:'',max:last?.max??null,pontos:{}});saveRef(ref);render();break}
+  case 'delronda':{const ref=t.dataset.ref,rs=rondasOf(ref),i=rs.findIndex(r=>r.id===id);if(i>=0)rs.splice(i,1);saveRef(ref);render();break}
+  case 'setaud':{const a=S.aulas[id];a.audicao={ativa:true,rondas:a.audicao?.rondas||[]};if(!a.audicao.rondas.length)a.audicao.rondas.push({id:uid('r'),nome:'Ronda 1',avaliador:'',max:null,pontos:{}});save('aulas',id);render();break}
+  case 'delaud':{const a=S.aulas[id];delete a.audicao;save('aulas',id);render();break}
+  case 'movelegacy':{const d=$('#legdia').value;if(!d||!d.startsWith(S.mes)){status('Escolhe um dia deste mês.');break}
+    const md=getMes(S.mes),rs=md.audicao?.rondas||[];let a=S.aulas[d];
+    if(a&&a.tipo==='sem'){status('Esse dia está marcado sem aula.');break}
+    if(!a){a=S.aulas[d]={id:d,tipo:'aula',notas:'',presencas:{},avaliacoes:{}};alunosAtivos().forEach(x=>a.presencas[x.id]=true)}
+    a.audicao={ativa:true,rondas:[...(a.audicao?.rondas||[]),...rs]};delete md.audicao;save('aulas',d);save('meses',S.mes);S.aulaSel=d;render();status('Audição passada para '+dLabel(d));break}
+  case 'aluno':detalheAluno(id);break;
+  case 'alf':S.alFiltro=t.dataset.k;render();break;
+  case 'novoaluno':formAluno();break;
+  case 'varios':formVarios();break;
+  case 'editaluno':formAluno(id);break;
+  case 'toggleal':{const a=S.alunos[id];a.ativo=a.ativo===false;save('alunos',id);render();break}
+  case 'novocrit':formCrit();break;
+  case 'editcrit':formCrit(id);break;
+  case 'togglecrit':{const c=S.criterios[id];c.ativo=c.ativo===false;save('criterios',id);render();break}
+  case 'ask':{const box=t.dataset.box?document.getElementById(t.dataset.box):$('#cf-'+CSS.escape(id));box.innerHTML=`<span class="confirm"><span class="small">${t.dataset.do==='delaud'?'Tirar a audição e apagar as rondas?':t.dataset.do==='fimregisto'?'As músicas passam a contar a partir de amanhã. Confirmas?':'Apagar?'}</span><button class="btn sm pri" data-act="${t.dataset.do}" data-id="${id}" ${t.dataset.ref?`data-ref="${t.dataset.ref}"`:''}>Sim</button><button class="btn sm" data-act="cancelask">Não</button></span>`;break}
+  case 'cancelask':render();break;
+  case 'delaula':remove('aulas',id);S.aulaSel=null;render();break;
+  case 'delaluno':remove('alunos',id);render();break;
+  case 'delcrit':remove('criterios',id);render();break;
+  case 'mclose':case 'mbg':closeModal();break;
+  }});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pick').hidden)closePick();else if(modalOpen)closeModal()}});
+document.addEventListener('input',e=>{const t=e.target,A=t.dataset.act;if(!A)return;
+  if(A==='notasaula'){S.aulas[t.dataset.id].notas=t.value;save('aulas',t.dataset.id,800)}
+  if(A==='rd'){const ref=t.dataset.ref,r=rondasOf(ref).find(x=>x.id===t.dataset.r),f=t.dataset.f;if(!r)return;
+    if(f==='max'||f==='pt'){if(/\D/.test(t.value)){t.value=t.value.replace(/\D/g,'');status('Só números inteiros (0, 1, 2…), sem meios pontos.')}
+      const n=t.value===''?null:Number(t.value);if(f==='max')r.max=n;else{r.pontos=r.pontos||{};if(n==null)delete r.pontos[t.dataset.al];else r.pontos[t.dataset.al]=n}saveRef(ref,600)}
+    else if(f==='nome'||f==='avaliador'){r[f]=t.value.trim();saveRef(ref,800)}
+    else if(f==='musica'){r.musica=r.musica||{};if(t.value.trim())r.musica[t.dataset.al]=t.value.trim();else delete r.musica[t.dataset.al];saveRef(ref,800)}}});
+document.addEventListener('change',e=>{const t=e.target,A=t.dataset.act;if(!A)return;
+  if(A==='notasaula'){S.aulas[t.dataset.id].notas=t.value;save('aulas',t.dataset.id)}
+  if(A==='motivo'){S.aulas[t.dataset.id].motivo=t.value.trim();save('aulas',t.dataset.id)}
+  if(A==='bkin'){const f=t.files[0];t.value='';if(f)readRestore(f);return}
+  if(A==='contapara'){const a=S.aulas[t.dataset.id];a.audicao={...a.audicao,contaPara:t.value};save('aulas',a.id);setTimeout(render,0);return}
+  if(A==='diaaula'){S.config.geral={...(S.config.geral||{}),id:'geral',diaAula:Number(t.value)};save('config','geral');setTimeout(render,0);return}
+  if(A==='musfal'){S.musFiltro=t.value;render();return}
+  if(A==='musfil'){S.musFiltro=t.value;render();return}
+  if(A==='addmus'){if(!t.value)return;const a=S.aulas[t.dataset.id];a.musicas=[...new Set([...(a.musicas||[]),t.value])];save('aulas',a.id);t.blur();setTimeout(render,0);return}
+  if(A==='dqk'){const o=destOpts(critAtivos()).find(x=>x.k===t.value),i=$('#dqt-'+t.dataset.al);if(i)i.value=o?o.t:''}
+  if(A==='pesoaud'){const v=Number(t.value);S.config.geral={...(S.config.geral||{}),id:'geral',pesoAudicao:v,pesoMusicas:Math.min(pesoMusCfg(),100-v)};save('config','geral');render()}
+  if(A==='pesomus'){S.config.geral={...(S.config.geral||{}),id:'geral',pesoMusicas:Number(t.value)};save('config','geral');render()}
+  if(A==='metamus'){S.config.geral={...(S.config.geral||{}),id:'geral',metaMusicas:Number(t.value)};save('config','geral');render()}
+  if(A==='rd'){const ref=t.dataset.ref,r=rondasOf(ref).find(x=>x.id===t.dataset.r),f=t.dataset.f,v=t.value.trim();if(!r)return;
+    if(f==='nome'||f==='avaliador')r[f]=v;
+    else if(f==='tipo'||f==='musica'){r[f]=r[f]||{};if(v)r[f][t.dataset.al]=v;else delete r[f][t.dataset.al];saveRef(ref);return}
+    else{if(v!==''&&!/^\d+$/.test(v)){status('Escreve um número inteiro (0, 1, 2…), sem meios pontos.');t.value='';t.focus();return}const n=v===''?null:Number(v);
+      if(f==='max')r.max=n;else{r.pontos=r.pontos||{};if(n==null)delete r.pontos[t.dataset.al];else r.pontos[t.dataset.al]=n}}
+    saveRef(ref);if(f!=='nome'&&f!=='avaliador')setTimeout(render,0)}
+  if(A==='notames'){const md=getMes(S.mes);md.notas=md.notas||{};if(t.value.trim())md.notas[t.dataset.al]=t.value.trim();else delete md.notas[t.dataset.al];save('meses',S.mes)}});
+
+/* ---------- Excel ---------- */
+async function exportXlsx(){if(!window.XLSX){status('A biblioteca do Excel não carregou.');return}
+  const wb=XLSX.utils.book_new(),crits=Object.values(S.criterios).sort(byOrd),al=Object.values(S.alunos).sort(byName);
+  const n2=v=>v==null?'':Math.round(v*100)/100,nm=i=>S.alunos[i]?.nome||i,lv=v=>LV.find(l=>l.v===v)?.t||'';
+  const ms=[...new Set([...Object.keys(S.aulas).map(k=>k.slice(0,7)),...Object.keys(S.meses)])].sort();
+  const res=[['Mês','Lugar','Aluno','Nota final (%)','Audição (%)','Aulas (%)','Presenças','Aulas registadas',...critAtivos().map(c=>c.nome+' (%)'),'Aluno do mês']];
+  ms.forEach(m=>{const {rows,crits:cs}=calcMes(m),wi=vencedores(m).ids;rows.forEach(r=>res.push([m,r.pos??'',r.nome,n2(r.total),n2(r.aud),n2(r.sem),r.pres,r.reg,...cs.map(c=>n2(r.per[c.id])),wi.includes(r.id)?'Sim':'']))});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(res),'Classificação');
+  const TT=calcTotais(),tot=[['Lugar','Aluno','Média geral (%)','Audição (%)','Pontos audição','Pontos possíveis','Aulas (%)','Vezes aluno do mês','Destaques','Presenças','Aulas registadas',...TT.ms]];
+  TT.rows.forEach(r=>tot.push([r.pos??'',r.nome,n2(r.media),n2(r.aud),r.ap,r.am,n2(r.sem),r.wins,r.dq,r.pres,r.reg,...TT.ms.map(m=>n2(r.per[m]?.total))]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(tot),'Totais');
+  const AT=aspTotais();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Aluna',...AT.crits.map(c=>c.nome+' (%)'),'Ponto forte','A melhorar'],...AT.rows.map(r=>[r.nome,...AT.crits.map(c=>n2(r.per[c.id])),r.forte.map(c=>c.nome).join(', '),r.fraco.map(c=>c.nome).join(', ')])]),'Aspetos (totais)');
+  const tt=v=>({aprender:'A aprender',aprendido:'Aprendido'}[v]||'Ainda não');
+  const mxs=[['Música','Artista',...alunosAtivos().flatMap(a=>['Cantar: '+a.nome,'Tocar: '+a.nome]),'Letra e acordes','YouTube','Sugerida por','Tom','Nível','Notas','Fotos','Aulas em que foi trabalhada','Audições']];
+  musLista().forEach(mu=>mxs.push([mu.nome,mu.artista||'',...alunosAtivos().flatMap(a=>['canto','tocar'].map(k=>{const x=progAl(mu,a.id,k);return tt(x.v)+(x.fim?' ('+x.fim+')':'')})),mu.link||'',mu.youtube||'',sugTxt(mu).replace('Sugerida por ',''),mu.tom||'',mu.nivel||'',mu.notas||'',(mu.fotos||[]).length,musAulas(mu.id).join(', '),musAudicoes(mu).map(x=>(x.d||x.m)+' '+(S.alunos[x.al]?.nome||'')).join('; ')]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mxs),'Músicas');
+  const aud=[['Mês','Dia','Ronda','Avaliada por','Máximo','Aluno','Tocou/cantou','Música','Pontos']];
+  const audRow=(m,d,r)=>al.filter(a=>r.pontos?.[a.id]!==undefined||r.musica?.[a.id]||r.tipo?.[a.id]).forEach(a=>aud.push([m,d,r.nome||'',r.avaliador||'',r.max??'',a.nome,tipoTxt(r.tipo?.[a.id]),r.musica?.[a.id]||'',r.pontos?.[a.id]??'']));
+  ms.forEach(m=>{(S.meses[m]?.audicao?.rondas||[]).forEach(r=>audRow(m,'',r));audAulas(m).forEach(d=>(d.audicao.rondas||[]).forEach(r=>audRow(m,d.id,r)))});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aud),'Audição');
+  const dq=[['Mês','Aluna','Destacou-se em']];ms.forEach(m=>{const d=destMes(calcMes(m));Object.entries(d).forEach(([i,t])=>dq.push([m,nm(i),t]))});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dq),'Destaques');
+  const ad=[['Mês','Aluno do mês','Nota final (%)','Estado']];ms.forEach(m=>vencedores(m).rows.forEach(w=>ad.push([m,w.nome,n2(w.total),emCurso(m)?'Provisório':'Final'])));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ad),'Alunos do mês');
+  const au=[['Dia','Tipo','Motivo','Presentes','Faltas','Notas']];Object.values(S.aulas).sort((a,b)=>a.id<b.id?-1:1).forEach(a=>{const p=Object.values(a.presencas||{});au.push([a.id,a.tipo==='sem'?'Sem aula':'Aula',a.motivo||'',a.tipo==='sem'?'':p.filter(x=>x===true).length,a.tipo==='sem'?'':p.filter(x=>x===false).length,a.notas||''])});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(au),'Aulas');
+  const pa=[['Dia','Aluno','Presença',...crits.map(c=>c.nome)]];Object.values(S.aulas).filter(a=>a.tipo!=='sem').sort((a,b)=>a.id<b.id?-1:1).forEach(a=>{alunosDiaAula(a).forEach(s=>{const p=a.presencas?.[s.id];pa.push([a.id,s.nome,p===true?'Presente':p===false?'Faltou':'',...crits.map(c=>c.tipo==='presenca'?'':lv(a.avaliacoes?.[s.id]?.[c.id]))])})});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pa),'Avaliação por aula');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nome','Instrumento','Estado','Nota'],...al.map(a=>[a.nome,a.instrumento||'',a.ativo===false?'Inativo':'Ativo',a.nota||''])]),'Alunos');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Aspeto','Curto','Descrição','Peso','Estado'],...crits.map(c=>[c.nome,c.curto||'',c.descricao||'',c.peso||1,c.ativo===false?'Desativado':'Em uso'])]),'Aspetos');
+  const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  if(!downloads){status('Exportar não está disponível nesta vista.');return}
+  try{await downloads.save({filename:'Aluno do Mês '+todayISO()+'.xlsx',data:new Uint8Array(data)});status('Excel exportado')}catch(e){if(e.code!=='declined')status('Não foi possível exportar: '+(e.message||e.code))}}
+
+document.getElementById('fotoin').addEventListener('change',e=>{const f=e.target.files[0];uploadFoto(f).finally(()=>{e.target.value=''})});
+
+/* ---------- exercício das músicas (validação ✓/✗ e placar) ---------- */
+const EXORD=['Por validar','A corrigir','Por preencher','Fecha o David','Em espera','Livre','Validada'];
+const exLink=u=>/^https?:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">abrir ↗</a>`:'—';
+function carregaEx(){S.exPed=1;chama('gExercicio',[G.tk]).then(d=>{S.ex=d;S.exPed=0;requestRender()}).catch(e=>{S.exPed=0;S.exErro=e.message;requestRender()})}
+function vExercicio(){if(!S.ex){if(!S.exPed&&!S.exErro)carregaEx();return S.exErro?`<div class="empty"><b>${esc(S.exErro)}</b><button class="btn" data-gx="exload">Tentar outra vez</button></div>`:'<div class="empty"><b>A carregar…</b></div>'}
+  const d=S.ex,pv=d.musicas.filter(m=>m.estado==='Por validar');
+  const grupos=EXORD.map(e=>[e,d.musicas.filter(m=>m.estado===e)]).filter(([,l])=>l.length);
+  const card=m=>`<div class="excard"><div class="row sp"><b>${esc(m.musica)}</b><span class="pill ${m.estado==='Validada'?'navy':m.estado==='Por validar'?'gold':''}">${esc(m.estado)}</span></div>
+   <span class="small muted">${[m.aluna?'Aluna: '+esc(m.aluna):'',m.semana?'Semana de '+fmtD(m.semana):'',m.passou?'Já passou por: '+esc(m.passou):''].filter(Boolean).join(' · ')}</span>
+   ${m.falta?`<span class="small">Falta: ${esc(m.falta)}</span>`:''}
+   <div class="small lnk"><b>Tom:</b> ${esc(m.tom)||'—'} · <b>Áudio:</b> ${m.audio?exLink(m.audio):m.naoExiste?'Não existe ('+esc(m.naoExiste)+')':'—'} · <b>Letra e acordes:</b> ${m.letra?exLink(m.letra):'—'}</div>
+   ${m.corrigir&&m.estado==='A corrigir'?`<span class="small"><b>Pediste para corrigir:</b> ${esc(m.corrigir)}</span>`:''}
+   ${m.estado==='Por validar'?`<div class="row"><button class="btn pri" data-gx="exok" data-id="${esc(m.id)}">✓ Validar (1 ponto)</button><button class="btn" data-gx="exko" data-id="${esc(m.id)}">✗ Pedir correção</button></div><div id="exk-${esc(m.id)}"></div>`:''}
+   ${m.estado==='Validada'||m.estado==='A corrigir'?`<div class="row"><button class="btn sm" data-gx="exanula" data-id="${esc(m.id)}">Anular validação</button></div>`:''}</div>`;
+  return `<div class="grid">
+  <section class="block"><div class="bh"><h2>Placar do exercício</h2><button class="btn sm" data-gx="exload">Atualizar</button></div>
+  <div class="scroll"><table><thead><tr><th>Aluna</th><th class="c">Pontos</th><th class="c">Recebidas</th><th class="c">Por validar</th><th class="c">Em curso</th></tr></thead><tbody>
+  ${d.placar.map(p=>`<tr><td><b>${esc(p.nome)}</b></td><td class="c"><b style="font-size:18px">${p.pontos}</b></td><td class="c">${p.recebidas}</td><td class="c">${p.porValidar}</td><td class="c">${p.emCurso}</td></tr>`).join('')}</tbody></table></div>
+  <div class="bb small explain">1 ponto por música validada (✓). ✗ = a aluna corrige na mesma semana. À segunda às 7h, o que não fechou passa para a colega com menos recebidas.</div></section>
+  <section class="block"><div class="bh"><h2>${pv.length?pv.length+(pv.length===1?' música por validar':' músicas por validar'):'Nada por validar'}</h2><span class="small">Semana de ${fmtD(d.semana)}</span></div>
+  <div class="bb exlist">${grupos.map(([e,l])=>`<b class="exest">${esc(e)} (${l.length})</b>${l.map(card).join('')}`).join('')||'<div class="empty">Ainda não há músicas no exercício.</div>'}</div></section></div>`}
+function exValida(id,v,cor){status('A guardar…',true);chama('gValidar',[G.tk,id,v,cor||'']).then(()=>{status(v==='✓'?'Validada: +1 ponto.':v==='✗'?'Pedido de correção enviado.':'Validação anulada.');carregaEx()}).catch(e=>status(e.message))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gx]');if(!t)return;const A=t.dataset.gx,id=t.dataset.id;e.preventDefault();
+  if(A==='gsair'){const tk=G.tk;gGuardaTk(null);if(tk)chama('sair',[tk]).catch(()=>{});location.href='./';}
+  else if(A==='gpin')modal('Mudar PIN de gestor',`<label class="f">PIN atual<input type="password" name="a" inputmode="numeric" maxlength="6" required></label><label class="f">PIN novo (6 números)<input type="password" name="n" inputmode="numeric" maxlength="6" required></label><label class="f">Repete o PIN novo<input type="password" name="n2" inputmode="numeric" maxlength="6" required></label>`,fd=>{
+    const a=(fd.get('a')||'').trim(),n=(fd.get('n')||'').trim();if(!/^\d{6}$/.test(n)){status('O PIN tem 6 números.');return false}if(n!==(fd.get('n2')||'').trim()){status('Os dois PIN novos não são iguais.');return false}
+    chama('gMudarPin',[G.tk,a,n]).then(r=>{gGuardaTk(r.token);status('PIN mudado. As outras sessões de gestor terminaram.')}).catch(x=>status(x.message))})
+  else if(A==='gcopia'){status('A guardar a cópia na Drive…',true);chama('gCopia',[G.tk]).then(r=>status('Cópia guardada na Drive: '+r.nome)).catch(x=>status(x.message))}
+  else if(A==='exload'){S.ex=null;S.exErro=null;carregaEx();render()}
+  else if(A==='exok')exValida(id,'✓');
+  else if(A==='exanula')exValida(id,'');
+  else if(A==='exko'){const box=document.getElementById('exk-'+id);box.innerHTML=`<div class="grid" style="gap:6px"><label class="f">O que a aluna tem de corrigir?<textarea id="exkt-${esc(id)}" rows="2" maxlength="300"></textarea></label><button class="btn pri" data-gx="exkook" data-id="${esc(id)}">Enviar pedido de correção</button></div>`;document.getElementById('exkt-'+id).focus()}
+  else if(A==='exkook'){const v=(document.getElementById('exkt-'+id)?.value||'').trim();if(v.length<5){status('Escreve o que a aluna tem de corrigir.');return}exValida(id,'✗',v)}
+});
+/* ---------- arranque ---------- */
+if(G.tk)gAbrir();else gLogin();
+render();
+(async()=>{let tries=0;while(!window.claude?.use){await new Promise(r=>setTimeout(r,100));tries++}
+  if(!window.claude?.use){render();return}
+  [db,downloads,assets]=await Promise.all(['db','downloads','assets'].map(n=>window.claude.use(n).catch(()=>null)));
+  if(!downloads)$('#bxl').hidden=true;
+  if(!db){render();return}
+  ['alunos','criterios','aulas','meses','config','musicas'].forEach(col=>{let first=true;
+    db.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...JSON.parse(JSON.stringify(d.data()||{})),id:d.id}});
+      const now=Date.now();
+      Object.values(S[col]).forEach(l=>{const inc=o[l.id],busy=pend[col+'/'+l.id];
+        if(busy||(inc&&(l._ts||0)>(inc._ts||0))||(!inc&&l._ts&&now-l._ts<20000))o[l.id]=l});
+      S[col]=o;if(first){first=false;S.loaded++}requestRender()},err=>status('Erro a ler '+col+': '+(err.message||err.code)))});
+})();
+</script>
+
+</body></html>
