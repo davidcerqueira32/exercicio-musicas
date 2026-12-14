@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exercício das músicas</title>
+<meta name="theme-color" content="#3B2A8C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exercício">
+<link rel="preconnect" href="https://script.google.com">
+<script>
+/* Os dados vêm do Apps Script (doPost). Endereço /exec: */
+var SERVIDOR = 'COLAR_AQUI_O_URL_EXEC';
+function chama(fn, args) {
+  return new Promise(function (ok, falha) {
+    var tenta = function (n, ocupado) {
+      fetch(SERVIDOR, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+        .then(function (r) { if (!r.ok) throw new Error('rede'); return r.json(); })
+        .then(function (j) {
+          if (j && j.e !== undefined) {
+            if (/^OCUPADO/.test(j.e) && ocupado > 0) return setTimeout(function () { tenta(n, ocupado - 1); }, 1500);
+            falha(new Error(String(j.e).replace(/^[A-Z]+: /, ''))); if (/^SESSAO/.test(j.e)) sairLocal();
+          } else ok(j ? j.r : null);
+        })
+        .catch(function () { if (n > 0) return setTimeout(function () { tenta(n - 1, ocupado); }, 900); falha(new Error('Sem ligação. Tenta outra vez.')); });
+    };
+    tenta(2, 3);
+  });
+}
+var PEDIDO_INST = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PEDIDO_INST = e; var b = document.getElementById('instalar'); if (b) b.hidden = false; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+<style>
+:root{--roxo:#3B2A8C;--roxo2:#5B47C9;--fundo:#F5F3FC;--cartao:#fff;--texto:#1E1A33;--suave:#625B7A;--linha:#E4E0F2;
+--verde:#1E8E5A;--amarelo:#B7791F;--vermelho:#C53030;--azul:#2B6CB0;--raio:16px;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);text-align:center;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px;min-height:100vh}
+h1{font-size:1.45rem;margin:.3em 0 .1em;color:var(--roxo)}
+h2{font-size:1.15rem;margin:.2em 0 .4em}
+p{margin:.4em 0}
+.suave{color:var(--suave);font-size:.95rem}
+.cartao{background:var(--cartao);border-radius:var(--raio);padding:18px 16px;margin:14px 0;box-shadow:0 4px 18px rgba(59,42,140,.08)}
+button,.botao{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;width:100%;background:var(--roxo);color:#fff;margin:6px 0;display:block;text-decoration:none}
+button.sec{background:#fff;color:var(--roxo);border:1.5px solid var(--linha)}
+button.link{background:none;color:var(--suave);width:auto;display:inline-block;padding:8px 10px;font-weight:500;text-decoration:underline}
+button:disabled{opacity:.55;cursor:default}
+.nomes button{font-size:1.05rem;padding:15px}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:.95rem}
+input[type=text],input[type=url],input[type=password],textarea{font:inherit;width:100%;padding:12px;border:1.5px solid var(--linha);border-radius:12px;background:#fff;text-align:center;color:var(--texto)}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--roxo2);border-color:transparent}
+.pin{font-size:1.6rem;letter-spacing:.5em;max-width:200px;margin:0 auto;display:block;padding-left:calc(12px + .5em)}
+.check{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:500;margin:10px 0 0}
+.check input{width:20px;height:20px}
+.erro{color:var(--vermelho);font-weight:600;min-height:1.4em;margin:8px 0}
+.ok{color:var(--verde);font-weight:600;min-height:1.4em;margin:8px 0}
+.pontos{font-size:2.4rem;font-weight:800;color:var(--roxo);line-height:1}
+.selo{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:.9rem;margin:4px 0 8px}
+.s-preencher{background:#EBF4FF;color:var(--azul)}.s-validar{background:#FEF5E1;color:var(--amarelo)}
+.s-validada{background:#E3F6EC;color:var(--verde)}.s-corrigir{background:#FDE8E8;color:var(--vermelho)}
+.aviso{background:#FDE8E8;color:var(--vermelho);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:500;overflow-wrap:anywhere}
+.ver{overflow-wrap:anywhere;word-break:break-word}
+.ver a{color:var(--roxo2)}
+.rodape{margin-top:22px}
+.carregar{padding:60px 0;color:var(--suave)}
+a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main id="app"><p class="carregar">A carregar…</p></main>
+<script>
+var S = { tk: null, aluna: null, d: null };
+try { S.tk = localStorage.getItem('adm_tk'); } catch (e) {}
+var el = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function linkSeguro(u) { return /^https?:\/\//i.test(u) ? esc(u) : '#'; }
+function pinta(h) { el('app').innerHTML = h; window.scrollTo(0, 0); }
+function guardaTk(t) { S.tk = t; try { t ? localStorage.setItem('adm_tk', t) : localStorage.removeItem('adm_tk'); } catch (e) {} }
+function sairLocal() { guardaTk(null); S.d = null; ecraNomes(); }
+function sairTudo() { var t = S.tk; sairLocal(); if (t) chama('sair', [t]).catch(function () {}); }
+var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function dataBonita(a, b) {
+  var x = a.split('-'), y = b.split('-');
+  return x[1] === y[1] ? (+x[2]) + ' a ' + (+y[2]) + ' de ' + MESES[+y[1] - 1] : (+x[2]) + ' de ' + MESES[+x[1] - 1] + ' a ' + (+y[2]) + ' de ' + MESES[+y[1] - 1];
+}
+
+/* ---------- entrar ---------- */
+function ecraNomes() {
+  pinta('<h1>Exercício das músicas</h1><p class="suave">Quem és?</p><div class="cartao nomes" id="nomes"><p class="suave">A carregar…</p></div>');
+  chama('alunas').then(function (l) {
+    el('nomes').innerHTML = l.map(function (a) { return '<button data-id="' + esc(a.id) + '" data-nome="' + esc(a.nome) + '">' + esc(a.nome) + '</button>'; }).join('');
+    el('nomes').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; b.disabled = true;
+      chama('entrar', [b.dataset.id, '']).then(function (r) { ecraPin(b.dataset.id, b.dataset.nome, r); })
+        .catch(function (e) { b.disabled = false; alert(e.message); }); };
+  }).catch(function (e) { el('nomes').innerHTML = '<p class="erro">' + esc(e.message) + '</p><button onclick="ecraNomes()">Tentar outra vez</button>'; });
+}
+function ecraPin(id, nome, info) {
+  S.aluna = { id: id, nome: nome };
+  var definir = info && info.definir;
+  pinta('<h1>Olá, ' + esc(nome.split(' ')[0]) + '!</h1>' +
+    '<div class="cartao"><form id="f" autocomplete="off">' +
+    (definir ? '<p>É a primeira vez. Escolhe um PIN de 4 números só teu.</p>' : '<p>Escreve o teu PIN.</p>') +
+    '<input class="pin" id="p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="PIN" autofocus>' +
+    (definir ? '<label for="p2">Repete o PIN</label><input class="pin" id="p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4">' : '') +
+    '<p class="erro" id="err">' + esc(info && info.erro || '') + '</p>' +
+    '<button id="b">Entrar</button></form>' +
+    (definir ? '' : '<p class="suave">Esqueceste o PIN? Pede ao professor.</p>') +
+    '</div><button class="link" onclick="ecraNomes()">Não sou eu</button>');
+  el('f').onsubmit = function (e) {
+    e.preventDefault();
+    var p = el('p1').value.trim();
+    if (!/^\d{4}$/.test(p)) { el('err').textContent = 'O PIN tem 4 números.'; return; }
+    if (definir && p !== el('p2').value.trim()) { el('err').textContent = 'Os dois PIN não são iguais.'; return; }
+    el('b').disabled = true; el('err').textContent = '';
+    chama('entrar', [id, p]).then(function (r) {
+      if (r.token) { guardaTk(r.token); if (r.trocarPin) return ecraMudarPin(p, true); return carregar(); }
+      if (r.precisaPin) return ecraPin(id, nome, r);
+      el('b').disabled = false; el('err').textContent = r.erro || 'Não foi possível entrar.';
+    }).catch(function (e) { el('b').disabled = false; el('err').textContent = e.message; });
+  };
+}
+function ecraMudarPin(atual, obrigatorio) {
+  pinta('<h1>' + (obrigatorio ? 'Escolhe o teu PIN' : 'Mudar PIN') + '</h1><div class="cartao"><form id="f" autocomplete="off">' +
+    (obrigatorio ? '<p>Este PIN foi dado pelo professor. Escolhe agora um PIN de 4 números só teu.</p>' :
+      '<label for="pa">PIN atual</label><input class="pin" id="pa" type="password" inputmode="numeric" maxlength="4">') +
+    '<label for="p1">PIN novo</label><input class="pin" id="p1" type="password" inputmode="numeric" maxlength="4">' +
+    '<label for="p2">Repete o PIN novo</label><input class="pin" id="p2" type="password" inputmode="numeric" maxlength="4">' +
+    '<p class="erro" id="err"></p><button id="b">Guardar PIN</button></form></div>' +
+    (obrigatorio ? '' : '<button class="link" onclick="mostra()">Voltar</button>'));
+  el('f').onsubmit = function (e) {
+    e.preventDefault();
+    var a = obrigatorio ? atual : el('pa').value.trim(), p = el('p1').value.trim();
+    if (!/^\d{4}$/.test(p)) { el('err').textContent = 'O PIN tem 4 números.'; return; }
+    if (p !== el('p2').value.trim()) { el('err').textContent = 'Os dois PIN não são iguais.'; return; }
+    el('b').disabled = true;
+    chama('mudarPin', [S.tk, a, p]).then(function () { carregar('PIN guardado.'); })
+      .catch(function (e) { el('b').disabled = false; el('err').textContent = e.message; });
+  };
+}
+
+/* ---------- principal ---------- */
+function carregar(msg) {
+  if (!S.d) pinta('<p class="carregar">A carregar…</p>');
+  chama('estado', [S.tk]).then(function (d) { S.d = d; mostra(msg); })
+    .catch(function (e) { if (S.tk) pinta('<p class="erro">' + esc(e.message) + '</p><button onclick="carregar()">Tentar outra vez</button>'); });
+}
+var SELO = { 'Por preencher': 's-preencher', 'Por validar': 's-validar', 'Validada': 's-validada', 'A corrigir': 's-corrigir' };
+function mostra(msg) {
+  var d = S.d, h = '<h1>Olá, ' + esc(d.nome.split(' ')[0]) + '!</h1>' +
+    '<p class="suave">Semana de ' + dataBonita(d.semana, d.fimSemana) + '</p>' +
+    (msg ? '<p class="ok">' + esc(msg) + '</p>' : '') +
+    '<div class="cartao"><div class="pontos">' + d.pontos + '</div><p class="suave">' + (d.pontos === 1 ? 'ponto' : 'pontos') + '</p></div>';
+  if (!d.ativas.length) h += '<div class="cartao"><h2>Não tens música por fazer</h2><p class="suave">Na segunda-feira recebes outra.</p></div>';
+  d.ativas.forEach(function (m) { h += cartaoMusica(m); });
+  if (d.feitas.length) h += '<div class="cartao"><h2>Já validadas</h2><p class="ver">' + d.feitas.map(esc).join(' · ') + '</p></div>';
+  h += '<div class="rodape"><button class="sec" id="instalar" hidden onclick="instalarApp()">Instalar no telemóvel</button>' +
+    '<button class="link" onclick="ecraMudarPin()">Mudar PIN</button> <button class="link" onclick="sairTudo()">Sair</button></div>';
+  pinta(h);
+  if (PEDIDO_INST) el('instalar').hidden = false;
+  d.ativas.forEach(function (m) { if (m.podeEditar) liga(m); });
+}
+function cartaoMusica(m) {
+  var h = '<div class="cartao" id="c_' + esc(m.id) + '"><p class="suave">A tua música</p><h2>' + esc(m.titulo) + '</h2>' +
+    '<span class="selo ' + (SELO[m.estado] || '') + '">' + esc(m.estado) + '</span>' +
+    (m.falta ? '<p class="suave">Falta: ' + esc(m.falta) + '</p>' : '') +
+    (m.corrigir ? '<div class="aviso">O que corrigir: ' + esc(m.corrigir) + '</div>' : '');
+  if (!m.podeEditar) {
+    return h + '<div class="ver"><p><b>Tom:</b> ' + (esc(m.tom) || '—') + '</p><p><b>Áudio:</b> ' +
+      (m.audio ? '<a href="' + linkSeguro(m.audio) + '" target="_blank" rel="noopener">abrir</a>' : (m.naoExiste ? 'Não existe (' + esc(m.naoExiste) + ')' : '—')) +
+      '</p><p><b>Letra e acordes:</b> ' + (m.letra ? '<a href="' + linkSeguro(m.letra) + '" target="_blank" rel="noopener">abrir</a>' : '—') + '</p></div>' +
+      (m.estado === 'Por validar' ? '<p class="suave">O professor vai ver e validar.</p>' : '') + '</div>';
+  }
+  var k = esc(m.id);
+  return h + '<form id="f_' + k + '" autocomplete="off" novalidate>' +
+    '<label for="tom_' + k + '">Tom</label><input type="text" id="tom_' + k + '" maxlength="40" placeholder="ex.: Sol maior" value="' + esc(m.tom) + '">' +
+    '<label for="au_' + k + '">Link do áudio (YouTube ou outro)</label><input type="url" id="au_' + k + '" placeholder="https://…" value="' + esc(m.audio) + '"' + (m.naoExiste ? ' disabled' : '') + '>' +
+    '<label class="check"><input type="checkbox" id="ne_' + k + '"' + (m.naoExiste ? ' checked' : '') + '> Não encontrei áudio</label>' +
+    '<div id="ned_' + k + '"' + (m.naoExiste ? '' : ' hidden') + '><label for="net_' + k + '">Onde procuraste?</label><textarea id="net_' + k + '" maxlength="300" placeholder="ex.: YouTube, Spotify, site da paróquia…">' + esc(m.naoExiste) + '</textarea></div>' +
+    '<label for="le_' + k + '">Link da letra e acordes</label><input type="url" id="le_' + k + '" placeholder="https://…" value="' + esc(m.letra) + '">' +
+    '<p class="erro" id="err_' + k + '"></p><button id="b_' + k + '">Guardar</button></form>' +
+    '<p class="suave">Fica fechada quando tiver os 3 campos. Podes guardar aos poucos.</p></div>';
+}
+function liga(m) {
+  var k = m.id, ne = el('ne_' + k);
+  ne.onchange = function () { el('ned_' + k).hidden = !ne.checked; el('au_' + k).disabled = ne.checked; if (ne.checked) el('au_' + k).value = ''; };
+  el('f_' + k).onsubmit = function (e) {
+    e.preventDefault();
+    var d = { tom: el('tom_' + k).value.trim(), audio: ne.checked ? '' : el('au_' + k).value.trim(), naoExiste: ne.checked ? el('net_' + k).value.trim() : '', letra: el('le_' + k).value.trim() };
+    var err = el('err_' + k);
+    if (d.audio && !/^https?:\/\//i.test(d.audio)) { err.textContent = 'O link do áudio tem de começar por https://'; return; }
+    if (d.letra && !/^https?:\/\//i.test(d.letra)) { err.textContent = 'O link da letra tem de começar por https://'; return; }
+    if (ne.checked && d.naoExiste.length < 10) { err.textContent = 'Explica onde procuraste o áudio.'; return; }
+    el('b_' + k).disabled = true; err.textContent = '';
+    chama('guardar', [S.tk, k, d]).then(function (v) {
+      S.d.ativas = S.d.ativas.map(function (x) { return x.id === v.id ? v : x; });
+      mostra(v.estado === 'Por validar' ? 'Música fechada! Agora o professor valida.' : 'Guardado.');
+    }).catch(function (e) { el('b_' + k).disabled = false; err.textContent = e.message; });
+  };
+}
+function instalarApp() { var p = PEDIDO_INST; if (!p) return; p.prompt(); p.userChoice.then(function () { PEDIDO_INST = null; var b = el('instalar'); if (b) b.hidden = true; }); }
+
+if (S.tk) carregar(); else ecraNomes();
+</script>
+</body>
+</html>
