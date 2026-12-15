@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Aluno do Mês – Gestão</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1f3b73"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Aulas de Música – Professor</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0A1622"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
@@ -212,14 +212,41 @@ tfoot th{border-top:2px solid var(--line);border-bottom:none}
  .excard .row.sp{justify-content:center}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/700.css">
+<style id="palco">
+/* Estilo "Palco" (15 dez 2026): mesmo visual da app das alunas, só por cima do código que já funciona */
+:root:root:root{--bg:#0A1622;--surface:#11242F;--ink:#E4ECF0;--muted:#94AAB5;--line:rgba(255,255,255,.09);
+ --navy:#2ED3B7;--navy-ink:#06231E;--sky:#16303D;--sky-ink:#E4ECF0;--gold:#FFB23F;--gold-soft:rgba(255,178,63,.12);--gold-ink:#FFB23F;--hover:#16303D;
+ --f-display:"Plus Jakarta Sans",system-ui,sans-serif;--f-body:"Plus Jakarta Sans",system-ui,sans-serif;--r:18px;color-scheme:dark}
+body{background:radial-gradient(120% 420px at 50% 0%,#11455A 0%,#0E3442 40%,#0A1622 100%) no-repeat,#0A1622!important;overflow-x:hidden}
+.brand h1{color:#E4ECF0}.brand h1::before{content:"♪ ";color:#FFB23F}
+.staff{background:repeating-linear-gradient(to bottom,rgba(46,211,183,.25) 0 1px,transparent 1px 4px)}
+.btn{border-radius:14px}.block{border-radius:18px}.kpi{border-radius:18px}
+.block>.bh{border-bottom:1px solid var(--line)}
+.kpi.star{border-color:rgba(255,178,63,.45)}
+input,select,textarea{background:#0A1622;color:#E4ECF0;border-color:var(--line)}
+nav.tabs button[aria-selected="true"]{color:#FFB23F;border-bottom-color:#FFB23F}
+@media (max-width:760px){
+ .wrap{padding-bottom:150px}
+ header.top{justify-content:center;text-align:center}.brand{width:100%}.toolbar{justify-content:center;width:100%}
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:hidden;
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(8,18,28,.96);border-top:1px solid var(--line);border-bottom:0;backdrop-filter:blur(10px)}
+ nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:10.5px;border:0;border-radius:12px;white-space:normal;line-height:1.15;min-width:0}
+ nav.tabs button::before{font-size:18px;line-height:1}
+ nav.tabs button[aria-selected="true"]{background:rgba(255,178,63,.14)}
+ nav.tabs button[data-k=geral]::before{content:"⌂"}nav.tabs button[data-k=totais]::before{content:"Σ"}nav.tabs button[data-k=aulas]::before{content:"📅"}
+ nav.tabs button[data-k=musicas]::before{content:"🎵"}nav.tabs button[data-k=alunos]::before{content:"☺"}nav.tabs button[data-k=aspetos]::before{content:"📊"}
+ nav.tabs button[data-k=historico]::before{content:"📷"}nav.tabs button[data-k=falta]::before{content:"⚠"}nav.tabs button[data-k=exercicio]::before{content:"♪"}
+}
+</style>
 
 
 <div id="glogin" hidden></div>
 <div class="wrap" id="gwrap" hidden>
   <header class="top">
     <div class="brand">
-      <h1>Aluno do Mês</h1>
-      <p>Aulas de música · registo de aulas e avaliação</p>
+      <h1>Aulas de Música</h1>
+      <p>Área do professor · aulas, avaliações e exercício</p>
     </div>
     <div class="toolbar">
       <div class="month">
@@ -284,10 +311,10 @@ function gEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, functio
 function gLogin(msg) {
   document.getElementById('gwrap').hidden = true;
   var L = document.getElementById('glogin'); L.hidden = false;
-  L.innerHTML = '<h1>Aluno do Mês</h1><p class="muted">Área do professor</p><form><p class="muted">A verificar…</p></form>';
+  L.innerHTML = '<h1>Aulas de Música</h1><p class="muted">Área do professor</p><form><p class="muted">A verificar…</p></form>';
   chama('gEstado').then(function (st) {
     var def = st.definido;
-    L.innerHTML = '<h1>Aluno do Mês</h1><p class="muted">Área do professor</p><form id="gf" autocomplete="off">' +
+    L.innerHTML = '<h1>Aulas de Música</h1><p class="muted">Área do professor</p><form id="gf" autocomplete="off">' +
       (def ? '<label class="f">PIN de gestor (6 números)<input id="gp1" type="password" inputmode="numeric" maxlength="6" autofocus></label>' :
         '<p class="small">Primeira entrada: escreve o código de instalação (está na aba Config da Sheet, linha codigoGestor) e escolhe um PIN de 6 números.</p>' +
         '<label class="f">Código de instalação<input id="gc" type="text" inputmode="numeric" maxlength="12"></label>' +
@@ -304,7 +331,7 @@ function gLogin(msg) {
         if (r && r.token) { gGuardaTk(r.token); gAbrir(); } else { b.disabled = false; er.textContent = (r && r.erro) || 'Não foi possível entrar.'; }
       }).catch(function (x) { b.disabled = false; er.textContent = x.message; });
     };
-  }).catch(function (e) { L.innerHTML = '<h1>Aluno do Mês</h1><p class="gerro">' + gEsc(e.message) + '</p><button class="btn" onclick="gLogin()">Tentar outra vez</button>'; });
+  }).catch(function (e) { L.innerHTML = '<h1>Aulas de Música</h1><p class="gerro">' + gEsc(e.message) + '</p><button class="btn" onclick="gLogin()">Tentar outra vez</button>'; });
 }
 var gAberto = false;
 function gAbrir() { document.getElementById('glogin').hidden = true; document.getElementById('gwrap').hidden = false;

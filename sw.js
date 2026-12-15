@@ -1,5 +1,5 @@
-/* Exercício das músicas – service worker: página sempre da rede quando há ligação; ícones em cache. */
-var CACHE = 'adm-ex-v2';
+/* Aulas de Música – service worker: página sempre da rede quando há ligação; ícones em cache. */
+var CACHE = 'adm-ex-v3';
 var BASE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASE); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
