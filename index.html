@@ -138,7 +138,7 @@ function guardaTk(t) { S.tk = t; try { t ? localStorage.setItem('adm_tk', t) : l
 function sairLocal() { guardaTk(null); S.d = null; S.tab = 'semana'; ecraNomes(); }
 function sairTudo() { var t = S.tk; sairLocal(); if (t) chama('sair', [t]).catch(function () {}); }
 function iniciais(n) { var p = String(n || '').trim().split(/\s+/); return esc(((p[0] || '')[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
-function cor(id) { var s = 7; String(id).split('').forEach(function (c) { s = (s * 31 + c.charCodeAt(0)) % 9973; }); return 'c' + (s % 4); }
+function cor(n) { var p = String(n || '').trim().split(/\s+/); return 'c' + ((p[p.length - 1] || 'x').charCodeAt(0) % 4); }
 var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function dataBonita(a, b) {
   var x = a.split('-'), y = b.split('-');
