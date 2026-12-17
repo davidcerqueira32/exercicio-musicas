@@ -122,6 +122,24 @@ input:focus,textarea:focus{outline:2px solid var(--agua);border-color:transparen
 .tocar .botao{max-width:420px;font-size:1.15rem;padding:20px}
 .tocar .fechar{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:48px;height:48px;padding:0;border-radius:50%;background:var(--card);color:var(--txt);font-size:1.3rem}
 @media (min-width:700px){main{padding-top:40px}}
+.p-env .ic,.p-env .est{background:rgba(148,170,181,.16);color:var(--txt)}
+.p-ko .ic,.p-ko .est{background:rgba(255,94,87,.16);color:var(--coral)}
+.nav button{position:relative}.nav button .bol{position:absolute;top:2px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--noite)}
+.mus{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:14px;margin:10px 0;text-align:left;overflow-wrap:anywhere}
+.mus b{display:block;font-size:1.02rem}.mus .art{display:block;font-size:.85rem;color:var(--sub)}
+.tomc{display:inline-block;margin-top:6px;font-size:.85rem;font-weight:600;color:var(--ambar)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mini{display:inline-block;width:auto;margin:0;padding:9px 12px;border-radius:12px;font-size:.88rem;font-weight:700;background:var(--card2);color:var(--txt);border:1px solid var(--linha);text-decoration:none}
+.mini.am{background:var(--ambar);color:#2A1503;border-color:transparent}.mini.ag{background:var(--agua);color:#06231E;border-color:transparent}
+button.mini{cursor:pointer}
+.estl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--linha)}
+.estl .q{flex:1 1 120px;font-weight:600;font-size:.92rem}
+.pl{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pl-sei{background:rgba(46,211,183,.16);color:var(--agua)}.pl-apr{background:rgba(255,178,63,.14);color:var(--ambar)}
+.pl-nao{background:rgba(148,170,181,.14);color:var(--sub)}.pl-conf{background:rgba(255,94,87,.14);color:#FFB4B0}
+.secm{font-size:.78rem;color:var(--sub);text-transform:uppercase;letter-spacing:.1em;margin:22px 0 4px;text-align:left;font-weight:700}
+details.cartao summary{cursor:pointer;font-weight:700;list-style:none}details.cartao summary::-webkit-details-marker{display:none}details.cartao summary::after{content:" ▾";color:var(--sub)}
+.erros li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -135,7 +153,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function linkSeguro(u) { return /^https?:\/\//i.test(u) ? esc(u) : '#'; }
 function pinta(h, nav) { el('app').innerHTML = h; el('extra').innerHTML = nav || ''; window.scrollTo(0, 0); }
 function guardaTk(t) { S.tk = t; try { t ? localStorage.setItem('adm_tk', t) : localStorage.removeItem('adm_tk'); } catch (e) {} }
-function sairLocal() { guardaTk(null); S.d = null; S.tab = 'semana'; ecraNomes(); }
+function sairLocal() { guardaTk(null); S.d = null; S.mus = null; S.tab = 'semana'; ecraNomes(); }
 function sairTudo() { var t = S.tk; sairLocal(); if (t) chama('sair', [t]).catch(function () {}); }
 function iniciais(n) { var p = String(n || '').trim().split(/\s+/); return esc(((p[0] || '')[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
 function cor(n) { var p = String(n || '').trim().split(/\s+/); return 'c' + ((p[p.length - 1] || 'x').charCodeAt(0) % 4); }
@@ -223,13 +241,13 @@ function ecraMudarPin(atual, obrigatorio) {
 function carregar(msg) {
   TEC = null;
   if (!S.d) pinta('<p class="carregar">A carregar…</p>');
-  chama('estado', [S.tk]).then(function (d) { S.d = d; mostra(msg); })
+  chama('estado', [S.tk]).then(function (d) { S.d = d; mostra(msg); if (!S.mus) carregaMus(); })
     .catch(function (e) { if (S.tk) pinta('<p class="erro" style="margin-top:60px">' + esc(e.message) + '</p><button onclick="carregar()">Tentar outra vez</button>'); });
 }
-var ETQ = { 'Por preencher': 'e-preencher', 'Por validar': 'e-validar', 'Validada': 'e-validada', 'A corrigir': 'e-corrigir' };
+var ETQ = { 'Por preencher': 'e-preencher', 'Por validar': 'e-validar', 'Validada': 'e-validada', 'A corrigir': 'e-corrigir', 'A passar': 'e-corrigir', 'Por confirmar': 'e-validar' };
 function nav() {
-  var t = [['semana', '♪', 'Semana'], ['pontos', '★', 'Pontos'], ['conta', '☺', 'Conta']];
-  return '<nav class="nav">' + t.map(function (x) { return '<button class="' + (S.tab === x[0] ? 'at' : '') + '" onclick="vai(\'' + x[0] + '\')"><i>' + x[1] + '</i>' + x[2] + '</button>'; }).join('') + '</nav>';
+  var t = [['semana', '♪', 'Semana'], ['pontos', '★', 'Pontos'], ['musicas', '🎵', 'Músicas'], ['conta', '☺', 'Conta']];
+  return '<nav class="nav">' + t.map(function (x) { return '<button class="' + (S.tab === x[0] ? 'at' : '') + '" onclick="vai(\'' + x[0] + '\')"' + (novo(x[0]) ? ' aria-label="' + x[2] + ' (novidade)"' : '') + '><i>' + x[1] + '</i>' + x[2] + (novo(x[0]) ? '<span class="bol"></span>' : '') + '</button>'; }).join('') + '</nav>';
 }
 function vai(t) { S.tab = t; mostra(); }
 function mostra(msg) {
@@ -239,6 +257,9 @@ function mostra(msg) {
   if (S.tab === 'semana') {
     if (!d.ativas.length) h += '<div class="musica"><small>Esta semana</small><h2>Tudo feito 🎉</h2><p class="sub">Na segunda-feira recebes outra música.</p></div>';
     d.ativas.forEach(function (m) { h += cartaoMusica(m); });
+    if ((d.erros || []).length) h += '<div class="cartao"><h2>As tuas correções</h2><ul class="lista erros">' + d.erros.slice(0, 10).map(function (x) { return '<li><b>' + esc(x.musica) + ' · ' + esc(x.campo) + '</b><br><span class="sub">Puseste "' + esc(x.resposta) + '" – a resposta certa era <b>' + esc(x.sol) + '</b></span></li>'; }).join('') + '</ul></div>';
+  } else if (S.tab === 'musicas') {
+    h += vMusicas();
   } else if (S.tab === 'pontos') {
     h += '<div class="cartao"><div class="grande">' + d.pontos + '</div><p class="sub">' + (d.pontos === 1 ? 'ponto' : 'pontos') + '</p></div>' +
       '<div class="cartao"><h2>Músicas validadas</h2>' + (d.feitas.length ? '<ul class="lista">' + d.feitas.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '<p class="sub">Ainda nenhuma. A primeira vem já!</p>') + '</div>';
@@ -246,37 +267,46 @@ function mostra(msg) {
     h += '<div class="cartao"><h2>A tua conta</h2><button class="sec" id="instalar" hidden onclick="instalarApp()">Instalar no telemóvel</button>' +
       '<button class="sec" onclick="ecraMudarPin()">Mudar PIN</button><button class="sec" onclick="sairTudo()">Sair</button></div>';
   }
+  if (S.tab === 'semana') marcaVisto('s', itensSemana());
+  if (S.tab === 'musicas' && S.mus) marcaVisto('m', itensMus());
   pinta(h, nav());
   if (PEDIDO_INST && el('instalar')) el('instalar').hidden = false;
   if (S.tab === 'semana') d.ativas.forEach(function (m) { if (m.podeEditar && S.abertos[m.id]) liga(m); });
 }
 function passo(ok, ic, t, det) { return '<div class="passo ' + (ok ? 'p-ok' : 'p-falta') + '"><div class="ic">' + ic + '</div><div class="t"><b>' + t + '</b><span>' + det + '</span></div><span class="est">' + (ok ? 'Feito' : 'Falta') + '</span></div>'; }
+function passoC(m, k, ic, t, vazio, feito) {
+  var c = (m.campos || {})[k] || {}, s = c.s || (feito ? 'enviado' : 'falta');
+  var e = { ok: ['p-ok', 'Certo ✓'], enviado: ['p-env', 'Enviado'], falta: ['p-falta', 'Falta'], errado: ['p-ko', 'Errado'] }[s] || ['p-falta', 'Falta'];
+  var det = s === 'errado' ? 'Errado – a resposta certa era ' + esc(c.sol) : (feito || vazio);
+  return '<div class="passo ' + e[0] + '"><div class="ic">' + ic + '</div><div class="t"><b>' + t + '</b><span>' + det + '</span></div><span class="est">' + e[1] + '</span></div>';
+}
+function campoEd(m, k) { var c = (m.campos || {})[k]; return !c || c.edita !== false; }
 function cartaoMusica(m) {
   var k = esc(m.id), temAudio = !!(m.audio || m.naoExiste);
   var h = '<div class="musica" id="c_' + k + '"><small>A tua música desta semana</small><h2>' + esc(m.titulo) + '</h2>' +
     '<span class="etiq ' + (ETQ[m.estado] || '') + '">' + esc(m.estado) + '</span>' +
     (m.estado === 'Por preencher' || m.estado === 'A corrigir' ? '<span class="etiq e-prazo">⏳ Fecha segunda às 7h</span>' : '') + '</div>' +
-    (m.corrigir ? '<div class="aviso">O que corrigir: ' + esc(m.corrigir) + '</div>' : '') +
+    (m.passada ? '<div class="aviso" style="background:rgba(255,178,63,.12);color:var(--ambar)">Esta música passou para ti. Se acertares o que falta, ganhas 1 ponto de resgate.</div>' : '') +
     '<div class="passos">' +
-    passo(!!m.tom, '♯', 'Tom', m.tom ? esc(m.tom) : 'Em que tom se toca') +
-    passo(temAudio, '▶', 'Áudio', m.audio ? 'Link guardado' : (m.naoExiste ? 'Não existe' : 'YouTube, outro link ou "não existe"')) +
-    passo(!!m.letra, '≡', 'Letra e acordes', m.letra ? 'Link guardado' : 'Link para a letra com acordes') + '</div>' +
+    passoC(m, 'tom', '♯', 'Tom', 'Em que tom se toca', m.tom ? esc(m.tom) : '') +
+    passoC(m, 'audio', '▶', 'Áudio', 'YouTube, outro link ou "não existe"', m.audio ? 'Link guardado' : (m.naoExiste ? 'Não existe' : '')) +
+    passoC(m, 'letra', '≡', 'Letra e acordes', 'Link para a letra com acordes', m.letra ? 'Link guardado' : '') + '</div>' +
     (m.tom || m.audio || m.letra ? '<button class="sec" onclick="modoTocar(\'' + k + '\')">🎸 Modo tocar</button>' : '');
   if (!m.podeEditar) return h + (m.estado === 'Por validar' ? '<p class="sub">O professor vai ver e validar.</p>' : '');
   if (!S.abertos[m.id]) return h + '<button onclick="abre(\'' + k + '\')">' + (m.tom || temAudio || m.letra ? 'Continuar a preencher' : 'Começar') + '</button>';
   return h + '<div class="cartao"><form id="f_' + k + '" autocomplete="off" novalidate>' +
-    '<label for="tom_' + k + '">Tom</label><input type="text" id="tom_' + k + '" maxlength="40" placeholder="ex.: Sol maior" value="' + esc(m.tom) + '">' +
-    '<label for="au_' + k + '">Link do áudio (YouTube ou outro)</label><input type="url" id="au_' + k + '" placeholder="https://…" value="' + esc(m.audio) + '"' + (m.naoExiste ? ' disabled' : '') + '>' +
-    '<label class="check"><input type="checkbox" id="ne_' + k + '"' + (m.naoExiste ? ' checked' : '') + '> Não encontrei áudio</label>' +
+    '<label for="tom_' + k + '">Tom</label><input type="text" id="tom_' + k + '" maxlength="40" placeholder="ex.: Sol maior" value="' + esc(m.tom) + '"' + (campoEd(m, 'tom') ? '' : ' disabled') + '>' +
+    '<label for="au_' + k + '">Link do áudio (YouTube ou outro)</label><input type="url" id="au_' + k + '" placeholder="https://…" value="' + esc(m.audio) + '"' + (m.naoExiste || !campoEd(m, 'audio') ? ' disabled' : '') + '>' +
+    '<label class="check"><input type="checkbox" id="ne_' + k + '"' + (m.naoExiste ? ' checked' : '') + (campoEd(m, 'audio') ? '' : ' disabled') + '> Não encontrei áudio</label>' +
     '<div id="ned_' + k + '"' + (m.naoExiste ? '' : ' hidden') + '><label for="net_' + k + '">Onde procuraste?</label><textarea id="net_' + k + '" maxlength="300" placeholder="ex.: YouTube, Spotify, site da paróquia…">' + esc(m.naoExiste) + '</textarea></div>' +
-    '<label for="le_' + k + '">Link da letra e acordes</label><input type="url" id="le_' + k + '" placeholder="https://…" value="' + esc(m.letra) + '">' +
+    '<label for="le_' + k + '">Link da letra e acordes</label><input type="url" id="le_' + k + '" placeholder="https://…" value="' + esc(m.letra) + '"' + (campoEd(m, 'letra') ? '' : ' disabled') + '>' +
     '<p class="erro" id="err_' + k + '"></p><button id="b_' + k + '">Guardar</button></form>' +
-    '<p class="sub">A música fecha quando tiver os 3 passos. Podes guardar aos poucos.</p></div>';
+    '<p class="sub">A música fecha quando tiver os 3 passos. Podes guardar aos poucos. Os campos certos ficam bloqueados.</p></div>';
 }
 function abre(id) { S.abertos[id] = true; mostra(); var f = el('f_' + id); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function liga(m) {
   var k = m.id, ne = el('ne_' + k);
-  ne.onchange = function () { el('ned_' + k).hidden = !ne.checked; el('au_' + k).disabled = ne.checked; if (ne.checked) el('au_' + k).value = ''; };
+  ne.onchange = function () { el('ned_' + k).hidden = !ne.checked; el('au_' + k).disabled = ne.checked || !campoEd(m, 'audio'); if (ne.checked) el('au_' + k).value = ''; };
   el('f_' + k).onsubmit = function (e) {
     e.preventDefault();
     var d = { tom: el('tom_' + k).value.trim(), audio: ne.checked ? '' : el('au_' + k).value.trim(), naoExiste: ne.checked ? el('net_' + k).value.trim() : '', letra: el('le_' + k).value.trim() };
@@ -292,6 +322,57 @@ function liga(m) {
     }).catch(function (e) { el('b_' + k).disabled = false; err.textContent = e.message; });
   };
 }
+/* ---------- separador Músicas (v3) ---------- */
+function carregaMus(cb) {
+  if (S.musPed) return; S.musPed = true; S.musErro = '';
+  chama('musicas', [S.tk]).then(function (r) { S.musPed = false; S.mus = r; if (cb) cb(); else if (S.tab === 'musicas') mostra(); else if (el('extra') && S.d) el('extra').innerHTML = nav(); })
+    .catch(function (e) { S.musPed = false; S.musErro = e.message; if (S.tab === 'musicas') mostra(); });
+}
+function vistoK() { return 'adm_visto_' + ((S.d && S.d.nome) || ''); }
+function visto() { try { return JSON.parse(localStorage.getItem(vistoK()) || '{}'); } catch (e) { return {}; } }
+function marcaVisto(k, itens) { var v = visto(); v[k] = itens; try { localStorage.setItem(vistoK(), JSON.stringify(v)); } catch (e) {} }
+function itensSemana() { var d = S.d || {}; return (d.erros || []).map(function (x) { return 'e:' + x.musica + '|' + x.campo + '|' + x.d; }).concat((d.ativas || []).filter(function (m) { return m.passada; }).map(function (m) { return 'p:' + m.id; })); }
+function itensMus() { var M = S.mus; return M && M.aula ? M.paraEnsaiar.map(function (x) { return 'a:' + M.aula + ':' + x.id; }) : []; }
+function novo(tab) {
+  if (S.tab === tab || !S.d) return false;
+  var it = tab === 'semana' ? itensSemana() : tab === 'musicas' ? itensMus() : [], v = visto()[tab === 'semana' ? 's' : 'm'] || [];
+  return it.some(function (x) { return v.indexOf(x) < 0; });
+}
+function linksMus(x) {
+  return (x.tom ? '<span class="tomc">Tom: ' + esc(x.tom) + '</span>' : '') +
+    (x.youtube || x.link ? '<div class="acoes">' + (x.youtube ? '<a class="mini ag" href="' + linkSeguro(x.youtube) + '" target="_blank" rel="noopener">▶ Ouvir</a>' : '') +
+      (x.link ? '<a class="mini am" href="' + linkSeguro(x.link) + '" target="_blank" rel="noopener">📄 Letra e acordes</a>' : '') + '</div>' : '');
+}
+function estMus(x, k) { return x[k] === 'aprendido' ? ['Já sei', 'pl-sei'] : x[k + 'Pedido'] === 'sabe' ? ['Por confirmar', 'pl-conf'] : x[k] === 'aprender' ? ['A aprender', 'pl-apr'] : ['Ainda não', 'pl-nao']; }
+function linhaEst(x, k, rot) {
+  var e = estMus(x, k), id = esc(x.id), b = '';
+  if (e[0] === 'Por confirmar') b = '<button class="mini" data-mk="' + id + '" data-k="' + k + '" data-v="">Anular</button>';
+  else if (e[0] !== 'Já sei') b = (e[0] === 'A aprender' ? '' : '<button class="mini" data-mk="' + id + '" data-k="' + k + '" data-v="aprender">A aprender</button>') + '<button class="mini ag" data-mk="' + id + '" data-k="' + k + '" data-v="sabe">Já sei</button>';
+  return '<div class="estl"><span class="q">' + rot + '</span><span class="pl ' + e[1] + '">' + e[0] + '</span>' + b + '</div>';
+}
+function vMusicas() {
+  var M = S.mus;
+  if (!M) { if (S.musErro) return '<p class="erro">' + esc(S.musErro) + '</p><button onclick="S.musErro=\'\';carregaMus()">Tentar outra vez</button>'; carregaMus(); return '<p class="carregar">A carregar…</p>'; }
+  var ins = M.instrumento || '', h = '', un = function (l) { return l.map(function (x) { return '<div class="mus"><b>' + esc(x.nome) + '</b>' + (x.artista ? '<span class="art">' + esc(x.artista) + '</span>' : '') + linksMus(x) + '</div>'; }).join(''); };
+  h += '<div class="secm">Para ensaiar' + (M.aula ? ' · aula de ' + (+M.aula.split('-')[2]) + ' de ' + MESES[+M.aula.split('-')[1] - 1] : '') + '</div>' + (M.paraEnsaiar.length ? un(M.paraEnsaiar) : '<p class="sub">O professor ainda não escolheu.</p>');
+  var ac = M.minhas.filter(function (x) { return x.canto === 'aprender' || x.cantoPedido === 'sabe'; }), at = M.minhas.filter(function (x) { return x.tocar === 'aprender' || x.tocarPedido === 'sabe'; });
+  h += '<div class="secm">Estou a aprender a cantar</div>' + (ac.length ? un(ac) : '<p class="sub">Nenhuma por agora.</p>');
+  if (ins) h += '<div class="secm">Estou a aprender a tocar (' + esc(ins.toLowerCase()) + ')</div>' + (at.length ? un(at) : '<p class="sub">Nenhuma por agora.</p>');
+  h += '<div class="secm">Como estou</div><p class="sub" style="text-align:left">"Já sei" fica por confirmar até o professor te ouvir na aula ou na audição. Marcar não dá pontos.</p>' +
+    M.minhas.map(function (x) { return '<div class="mus"><b>' + esc(x.nome) + '</b>' + linhaEst(x, 'canto', '🎤 Cantar') + (ins ? linhaEst(x, 'tocar', '🎸 Tocar') : '') + '</div>'; }).join('');
+  var est = function (e) { return '<span class="etiq ' + (ETQ[e] || '') + '">' + esc(e) + '</span>'; };
+  h += '<details class="cartao"><summary>Exercício (' + M.exercicio.length + ')</summary>' + (M.exercicio.length ? M.exercicio.map(function (x) {
+    return '<div class="mus"><b>' + esc(x.titulo) + '</b><span class="art">' + esc(x.quem || '—') + '</span> ' + est(x.estado) +
+      (x.estado === 'Validada' ? linksMus({ tom: x.tom, youtube: x.audio, link: x.letra }) + (x.naoExiste ? '<span class="art">Áudio: não existe</span>' : '') : '') + '</div>'; }).join('') : '<p class="sub">Ainda não há músicas no exercício.</p>') + '</details>';
+  h += '<details class="cartao"><summary>Todas (' + M.minhas.length + ')</summary>' + un(M.minhas) + '</details>';
+  return h;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-mk]'); if (!b) return; b.disabled = true;
+  var v = b.dataset.v;
+  chama('marcar', [S.tk, b.dataset.mk, b.dataset.k, v]).then(function () { S.mus = null; carregaMus(function () { mostra(v === 'sabe' ? 'Marcado. Fica por confirmar pelo professor.' : 'Guardado.'); }); })
+    .catch(function (x) { b.disabled = false; alert(x.message); });
+});
 /* Modo tocar: tom em grande, botões grandes e ecrã sempre ligado */
 var LUZ = null;
 function modoTocar(id) {
