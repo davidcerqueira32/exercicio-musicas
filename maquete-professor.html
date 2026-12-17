@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aulas de Música – Maquete do professor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/700.css">
+<style>
+:root{--noite:#0A1622;--petroleo:#0E3442;--card:#11242F;--card2:#16303D;--ambar:#FFB23F;--ambar2:#FF8A3D;--agua:#2ED3B7;--coral:#FF5E57;--txt:#E4ECF0;--sub:#94AAB5;--linha:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#05101A;color:var(--txt);padding:24px 12px 40px;overflow-x:hidden}
+.topo{text-align:center;margin-bottom:24px}.topo h1{font-size:22px}.topo p{color:var(--sub);font-size:14px;margin-top:6px}
+.grelha{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.bloco{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.rot{font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.12em;text-align:center}
+.tel{width:390px;max-width:100%;height:800px;border-radius:38px;overflow:hidden;position:relative;background:radial-gradient(120% 55% at 50% 0%,#11455A 0%,var(--petroleo) 35%,var(--noite) 80%);box-shadow:0 0 0 10px #1B2732,0 30px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.conteudo{flex:1;overflow:hidden;padding:46px 18px 16px}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cab p{font-size:13px;color:var(--sub)}.cab h2{font-size:24px}
+.mes{font-size:13px;font-weight:600;color:var(--ambar);background:rgba(255,178,63,.12);padding:7px 12px;border-radius:99px}
+.sec{font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:14px}
+.hero{border-radius:24px;padding:18px;background:linear-gradient(135deg,#1C5B6E,#123444);border:1.5px solid rgba(255,178,63,.4)}
+.hero small{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ambar)}
+.hero h3{font-size:22px;margin:4px 0 4px}.hero p{font-size:13px;color:var(--sub)}
+.btn{display:block;width:100%;margin-top:12px;padding:15px;border-radius:16px;border:0;font:700 16px "Plus Jakarta Sans",system-ui,sans-serif;background:var(--agua);color:#06231E;text-align:center}
+.btn.sec2{background:var(--card2);color:var(--txt);border:1px solid var(--linha)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;border:2px solid transparent}
+.a1{background:linear-gradient(135deg,#1E6F8A,#0E3442)}.a2{background:linear-gradient(135deg,#2B8C74,#114A3E)}.a3{background:linear-gradient(135deg,#7A5A2B,#3A2A12)}
+.linha{display:flex;align-items:center;gap:10px}.linha .t{flex:1;min-width:0}.linha b{display:block;font-size:15px}.linha span{font-size:12px;color:var(--sub)}
+.vb{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:19px;font-weight:700;flex:none}
+.vb.s{background:rgba(46,211,183,.18);color:var(--agua)}.vb.n{background:rgba(255,94,87,.16);color:var(--coral)}
+.lista{display:flex;flex-direction:column;gap:8px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,178,63,.14);color:var(--ambar);white-space:nowrap}
+.pill.ok{background:rgba(46,211,183,.16);color:var(--agua)}
+.prog{height:8px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ambar);border-radius:99px}
+/* registar aula */
+.pres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pres div{border-radius:18px;padding:10px 4px;text-align:center;background:var(--card);border:1.5px solid var(--linha);font-size:12px}
+.pres div .av{margin:0 auto 6px;width:46px;height:46px}
+.pres .on{border-color:var(--agua)}.pres .on em{color:var(--agua)}.pres .off{opacity:.55}.pres em{display:block;font-style:normal;font-weight:700;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:13px;padding:7px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--linha)}
+.chips .on{background:rgba(255,178,63,.16);border-color:var(--ambar);color:var(--ambar);font-weight:600}
+.tabsal{display:flex;gap:6px;margin-bottom:10px}.tabsal span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:8px 0;border-radius:12px;background:var(--card2);color:var(--sub)}
+.tabsal .on{background:var(--ambar);color:#231503}
+.asp{margin-bottom:10px}.asp p{font-size:13px;margin-bottom:6px}
+.esc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.esc span{text-align:center;padding:9px 0;border-radius:12px;background:var(--card2);font-size:12px;border:1px solid var(--linha)}
+.esc span b{display:block;font-size:17px}.esc .on{border-color:var(--agua);background:rgba(46,211,183,.14)}
+/* mês */
+.rank{display:flex;flex-direction:column;gap:8px}
+.rank .card{display:flex;align-items:center;gap:10px}
+.rank .pos{font-size:20px;font-weight:700;width:22px;text-align:center;color:var(--sub)}
+.rank .top{border-color:var(--ambar);background:linear-gradient(135deg,#1C5B6E,#123444)}.rank .top .pos{color:var(--ambar)}
+.dq{font-size:12px;color:var(--agua);font-weight:600}
+/* mais */
+.grupo{margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.it{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:12px 6px;text-align:center;font-size:12px;font-weight:600}
+.it i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+.it em{display:block;font-style:normal;font-size:11px;font-weight:400;color:var(--sub);margin-top:2px}
+.nav{display:flex;justify-content:space-around;padding:10px 8px 22px;background:rgba(8,18,28,.92);border-top:1px solid var(--linha)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--sub);text-decoration:none;min-width:64px;position:relative}
+.nav a i{font-style:normal;font-size:20px}.nav a.at{color:var(--ambar)}.nav a.at i{background:rgba(255,178,63,.16);border-radius:12px;padding:2px 14px}
+.nav a em{position:absolute;top:-4px;right:8px;background:var(--coral);color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:99px;padding:1px 6px}
+.nota{max-width:820px;margin:30px auto 0;color:var(--sub);font-size:13px;line-height:1.6;text-align:left}
+.nota b{color:var(--txt)}
+@media(max-width:430px){.tel{width:100%;box-shadow:0 0 0 6px #1B2732}}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1>Área do professor · Maquete "Palco"</h1>
+  <p>4 ecrãs para aprovar · nomes reais, pontos e datas de exemplo</p>
+</div>
+
+<div class="grelha">
+
+<!-- 1 INÍCIO -->
+<div class="bloco"><div class="rot">1 · Início (uso diário)</div>
+<div class="tel"><div class="conteudo">
+  <div class="cab"><div><p>Aulas de Música · Professor</p><h2>Olá, David</h2></div><span class="mes">dezembro ▾</span></div>
+  <div class="hero">
+    <small>Aula de hoje · quinta, 18 dez</small>
+    <h3>Ainda não registada</h3>
+    <p>Presenças, músicas e avaliações num só ecrã</p>
+    <div class="btn">Registar aula de hoje</div>
+  </div>
+  <div class="sec">Para validar · 2</div>
+  <div class="lista">
+    <div class="card linha"><div class="av a1">MB</div><div class="t"><b>Oceans</b><span>Margarida B. · tom, áudio, letra</span></div><div class="vb s">✓</div><div class="vb n">✗</div></div>
+    <div class="card linha"><div class="av a3">MP</div><div class="t"><b>Ruínas</b><span>Mariana P. · tom, "não existe", letra</span></div><div class="vb s">✓</div><div class="vb n">✗</div></div>
+  </div>
+  <div class="sec">Este mês</div>
+  <div class="card linha"><div class="av a2" style="border-color:var(--ambar)">MM</div><div class="t"><b>Aluna do mês: por escolher</b><span>Avaliações: 5 de 8 aulas</span><div class="prog"><i style="width:62%"></i></div></div><span class="pill">Ver</span></div>
+</div>
+<nav class="nav"><a class="at" href="#"><i>⌂</i>Início</a><a href="#"><i>✎</i>Aula</a><a href="#"><i>🏅</i>Mês</a><a href="#"><i>⋯</i>Mais</a></nav>
+</div></div>
+
+<!-- 2 REGISTAR AULA -->
+<div class="bloco"><div class="rot">2 · Registar a aula</div>
+<div class="tel"><div class="conteudo">
+  <div class="cab"><div><p>‹ Início</p><h2>Aula · 18 dez</h2></div><span class="pill ok">Guardado</span></div>
+  <div class="sec" style="margin-top:4px">1 · Quem veio</div>
+  <div class="pres">
+    <div class="on"><div class="av a1">MB</div>Margarida B.<em>Presente</em></div>
+    <div class="on"><div class="av a2">MM</div>Margarida M.<em>Presente</em></div>
+    <div class="off"><div class="av a3">MP</div>Mariana P.<em>Faltou</em></div>
+  </div>
+  <div class="sec">2 · Para ensaiar (as alunas veem)</div>
+  <div class="chips"><span class="on">Oceans</span><span class="on">Anjos de Deus</span><span>Ruínas</span><span>Mar a dentro</span><span>+ outra</span></div>
+  <div class="sec">3 · Avaliação</div>
+  <div class="tabsal"><span class="on">Margarida B.</span><span>Margarida M.</span></div>
+  <div class="asp"><p>1.º aspeto</p><div class="esc"><span><b>😐</b>Pouco</span><span class="on"><b>🙂</b>Bem</span><span><b>⭐</b>Muito bem</span></div></div>
+  <div class="asp"><p>2.º aspeto</p><div class="esc"><span><b>😐</b>Pouco</span><span><b>🙂</b>Bem</span><span class="on"><b>⭐</b>Muito bem</span></div></div>
+  <div class="btn">Fechar aula</div>
+</div>
+<nav class="nav"><a href="#"><i>⌂</i>Início</a><a class="at" href="#"><i>✎</i>Aula</a><a href="#"><i>🏅</i>Mês</a><a href="#"><i>⋯</i>Mais</a></nav>
+</div></div>
+
+<!-- 3 MÊS -->
+<div class="bloco"><div class="rot">3 · Aluna do mês e destaques</div>
+<div class="tel"><div class="conteudo">
+  <div class="cab"><div><p>Aulas de Música · Professor</p><h2>Dezembro</h2></div><span class="mes">‹ ›</span></div>
+  <div class="sec" style="margin-top:4px">Classificação do mês</div>
+  <div class="rank">
+    <div class="card top"><span class="pos">1</span><div class="av a2">MM</div><div class="linha t" style="display:block"><b>Margarida Meira</b><span>14 ⭐ · 7 aulas</span></div><span class="pill">Aluna do mês</span></div>
+    <div class="card"><span class="pos">2</span><div class="av a1">MB</div><div style="flex:1"><b style="display:block;font-size:15px">Margarida Belo</b><span class="dq">Destaque: "Mais dedicada"</span></div></div>
+    <div class="card"><span class="pos">3</span><div class="av a3">MP</div><div style="flex:1"><b style="display:block;font-size:15px">Mariana Pereira</b><span class="dq">Destaque: por escrever</span></div></div>
+  </div>
+  <div class="btn">Confirmar aluna do mês</div>
+  <div class="btn sec2">Ver cartazes</div>
+  <div class="sec">Avaliações por fazer</div>
+  <div class="card linha"><div class="t"><b>Aula de 11 dez</b><span>Falta avaliar a Mariana P.</span></div><span class="pill">Avaliar</span></div>
+</div>
+<nav class="nav"><a href="#"><i>⌂</i>Início</a><a href="#"><i>✎</i>Aula</a><a class="at" href="#"><i>🏅</i>Mês</a><a href="#"><i>⋯</i>Mais</a></nav>
+</div></div>
+
+<!-- 4 MAIS -->
+<div class="bloco"><div class="rot">4 · Mais (o resto)</div>
+<div class="tel"><div class="conteudo">
+  <div class="cab"><div><p>Aulas de Música · Professor</p><h2>Mais</h2></div></div>
+  <div class="grupo"><div class="sec" style="margin-top:0">Conteúdo</div>
+  <div class="grid"><div class="it"><i>🎵</i>Músicas<em>lista e estados</em></div><div class="it"><i>☺</i>Alunas<em>fotos e PIN</em></div><div class="it"><i>🎯</i>Aspetos<em>o que avalias</em></div></div></div>
+  <div class="grupo"><div class="sec">Momentos</div>
+  <div class="grid"><div class="it"><i>🎤</i>Audições</div><div class="it"><i>🖼</i>Cartazes</div><div class="it"><i>📷</i>Galeria</div></div></div>
+  <div class="grupo"><div class="sec">Acompanhar</div>
+  <div class="grid"><div class="it"><i>⚠</i>Em falta<em>5 músicas</em></div><div class="it"><i>📊</i>Totais</div><div class="it"><i>♪</i>Exercício<em>placar</em></div></div></div>
+  <div class="grupo"><div class="sec">Conta e cópias</div>
+  <div class="grid"><div class="it"><i>☁</i>Cópia na Drive</div><div class="it"><i>⬇</i>Excel</div><div class="it"><i>🔒</i>Mudar PIN</div></div></div>
+  <div class="btn sec2" style="margin-top:14px">Sair</div>
+</div>
+<nav class="nav"><a href="#"><i>⌂</i>Início</a><a href="#"><i>✎</i>Aula</a><a href="#"><i>🏅</i>Mês</a><a class="at" href="#"><i>⋯</i>Mais</a></nav>
+</div></div>
+
+</div>
+<div class="nota">
+<b>O que muda:</b> 9 separadores passam a 4 botões em baixo (Início, Aula, Mês, Mais). O dia a dia faz-se no Início, sem scroll: registar a aula, validar ✓/✗, ver o mês.<br>
+<b>Registar aula:</b> um só ecrã com presenças, "Para ensaiar" (é o que as alunas vão ver no separador Músicas) e a avaliação com 3 botões grandes por aspeto (Pouco / Bem / Muito bem), uma aluna de cada vez. Os nomes dos aspetos vêm da tua lista de Aspetos.<br>
+<b>Sem tabelas no telemóvel.</b> No PC, os mesmos cartões em 2–3 colunas. Nas alunas entram as fotos privadas (aqui, iniciais). Mantêm-se todas as funções atuais.
+</div>
+</body>
+</html>
